@@ -251,6 +251,8 @@ Add captured screenshots of the deployed app to `docs/screenshots/` and link the
 ### Root Documents
 - [SECURITY.md](./SECURITY.md) — Security policy, vulnerability reporting, RLS/RPC controls, and HTTP headers
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — Local setup, engineering standards, migration rules, and PR verification gate
+- [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) — Campus & open-source community standards and technical enforcement
+- [CHANGELOG.md](./CHANGELOG.md) — Release history (`v0.1.0` Hackathon MVP, migrations `0001`–`0014`, and fixes)
 - [DISCLOSURE.md](./DISCLOSURE.md) — Hackathon context, AI-assistance transparency, data privacy, and third-party services
 - [AGENTS.md](./AGENTS.md) — Authoritative engineering & AI agent protocol
 - [.env.example](./.env.example) — Committed environment variable template
@@ -258,16 +260,28 @@ Add captured screenshots of the deployed app to `docs/screenshots/` and link the
 
 ### Deep-Dive Guides (`/docs`)
 - [docs/PROBLEM_STATEMENT.md](./docs/PROBLEM_STATEMENT.md) — Campus vertical problem analysis, personas, and impact goals
+- [docs/USER_GUIDE.md](./docs/USER_GUIDE.md) — Step-by-step student handbook for onboarding, discovery, swaps, chat, and reviews
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System architecture, Mermaid diagrams, route map, and ER diagram
 - [docs/API.md](./docs/API.md) — HTTP Route Handlers, Server Actions, and Postgres RPC contracts
 - [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md) — Sequential migrations (`0001`–`0014`), tables, RLS policies, and storage buckets
+- [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) — Sticker + pastel palette, WCAG AA contrast table, typography, and UI primitives
+- [docs/SEO_AND_PERFORMANCE.md](./docs/SEO_AND_PERFORMANCE.md) — SEO/AEO/GEO metadata, OG cards, `next/image`, fonts, and performance metrics
 - [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Step-by-step Vercel + Supabase production deployment & smoke-test checklist
+- [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) — Quick-fix playbook for local, Supabase, Realtime, and build issues
 - [docs/TESTING.md](./docs/TESTING.md) — Unit tests, coverage metrics, live HTTP integration tests, CSP audit, and CI
 - [docs/ACCESSIBILITY.md](./docs/ACCESSIBILITY.md) — WCAG 2.1 AA contrast ratios, keyboard navigation, landmarks, and ARIA
 - [docs/ETHICS_AND_SAFETY.md](./docs/ETHICS_AND_SAFETY.md) — Accepted-only chat, gender safety filters, anti-spam limits, and PII isolation
+- [docs/PRIVACY_POLICY.md](./docs/PRIVACY_POLICY.md) — Data collection, PII isolation table, storage privacy, and user control
+- [docs/TERMS_OF_SERVICE.md](./docs/TERMS_OF_SERVICE.md) — Free-only campus terms, academic integrity, and fair-use limits
+- [docs/ROADMAP.md](./docs/ROADMAP.md) — Post-hackathon roadmap (AI match scoring, scheduling, moderation, E2E)
 - [docs/DEMO.md](./docs/DEMO.md) — 3-minute live hackathon demo script and judge Q&A cheat sheet
 - [docs/supabase-setup.md](./docs/supabase-setup.md) — Supabase project and SQL Editor setup guide
 - [docs/auth-and-profiles.md](./docs/auth-and-profiles.md) — Auth & profile onboarding architecture notes
+
+### GitHub Templates & CI (`.github/`)
+- [.github/workflows/ci.yml](./.github/workflows/ci.yml) — Automated CI workflow (`lint`, `tsc`, `test`, `build`)
+- [.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) — PR verification checklist
+- [.github/ISSUE_TEMPLATE/bug_report.md](./.github/ISSUE_TEMPLATE/bug_report.md) & [.github/ISSUE_TEMPLATE/feature_request.md](./.github/ISSUE_TEMPLATE/feature_request.md) — Issue templates
 
 ---
 
