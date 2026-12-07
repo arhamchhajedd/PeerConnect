@@ -246,6 +246,31 @@ Add captured screenshots of the deployed app to `docs/screenshots/` and link the
 
 ---
 
-## 16. License
+## 16. Documentation Index
+
+### Root Documents
+- [SECURITY.md](./SECURITY.md) — Security policy, vulnerability reporting, RLS/RPC controls, and HTTP headers
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — Local setup, engineering standards, migration rules, and PR verification gate
+- [DISCLOSURE.md](./DISCLOSURE.md) — Hackathon context, AI-assistance transparency, data privacy, and third-party services
+- [AGENTS.md](./AGENTS.md) — Authoritative engineering & AI agent protocol
+- [.env.example](./.env.example) — Committed environment variable template
+- [LICENSE](./LICENSE) — MIT License
+
+### Deep-Dive Guides (`/docs`)
+- [docs/PROBLEM_STATEMENT.md](./docs/PROBLEM_STATEMENT.md) — Campus vertical problem analysis, personas, and impact goals
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System architecture, Mermaid diagrams, route map, and ER diagram
+- [docs/API.md](./docs/API.md) — HTTP Route Handlers, Server Actions, and Postgres RPC contracts
+- [docs/DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md) — Sequential migrations (`0001`–`0014`), tables, RLS policies, and storage buckets
+- [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Step-by-step Vercel + Supabase production deployment & smoke-test checklist
+- [docs/TESTING.md](./docs/TESTING.md) — Unit tests, coverage metrics, live HTTP integration tests, CSP audit, and CI
+- [docs/ACCESSIBILITY.md](./docs/ACCESSIBILITY.md) — WCAG 2.1 AA contrast ratios, keyboard navigation, landmarks, and ARIA
+- [docs/ETHICS_AND_SAFETY.md](./docs/ETHICS_AND_SAFETY.md) — Accepted-only chat, gender safety filters, anti-spam limits, and PII isolation
+- [docs/DEMO.md](./docs/DEMO.md) — 3-minute live hackathon demo script and judge Q&A cheat sheet
+- [docs/supabase-setup.md](./docs/supabase-setup.md) — Supabase project and SQL Editor setup guide
+- [docs/auth-and-profiles.md](./docs/auth-and-profiles.md) — Auth & profile onboarding architecture notes
+
+---
+
+## 17. License
 
 This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.
