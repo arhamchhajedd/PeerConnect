@@ -22,11 +22,11 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "PeerConnect — Campus-Only Peer Skill Swapping",
+    default: "PeerConnect | Campus Only Peer Skill Swapping",
     template: "%s | PeerConnect",
   },
   description:
-    "PeerConnect is a free, campus-only platform where students trade skills with each other. Teach what you are strong at and learn what you need help with.",
+    "PeerConnect is a free, campus only platform where students trade skills with each other. Teach what you are strong at and learn what you need help with.",
   applicationName: "PeerConnect",
   keywords: [
     "peer learning",
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "PeerConnect",
-    title: "PeerConnect — Teach What You Know, Learn What You Need",
+    title: "PeerConnect | Teach What You Know, Learn What You Need",
     description:
       "A free, campus-only platform that matches students with complementary skills so they can help each other without paid tutors.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "PeerConnect — Campus-Only Peer Skill Swapping",
+    title: "PeerConnect | Campus-Only Peer Skill Swapping",
     description:
       "Match with students on your campus to trade skills for free. Teach what you're good at and learn what you struggle with.",
   },

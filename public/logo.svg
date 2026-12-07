@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="260" height="64" role="img" aria-label="PeerConnect Logo">
+  <!-- Hard Sticker Shadow -->
+  <rect x="8" y="8" width="48" height="48" rx="14" fill="#141414" />
+  <!-- Lavender Sticker Mark -->
+  <rect x="4" y="4" width="48" height="48" rx="14" fill="#a78bfa" stroke="#141414" stroke-width="3.5" />
+  <!-- Reciprocal Swap Arrows -->
+  <path d="M16 22h22m0 0-5.5-5.5M38 22l-5.5 5.5" fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 34H18m0 0 5.5-5.5M18 34l5.5 5.5" fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- PeerConnect Wordmark -->
+  <text x="68" y="41" fill="#141414" font-family="system-ui, -apple-system, 'Plus Jakarta Sans', sans-serif" font-size="28" font-weight="800" letter-spacing="-0.8">PeerConnect</text>
+</svg>

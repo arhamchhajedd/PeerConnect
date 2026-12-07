@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Hard Sticker Shadow -->
+  <rect x="8" y="8" width="52" height="52" rx="16" fill="#141414" />
+  <!-- Lavender Sticker Tile -->
+  <rect x="4" y="4" width="52" height="52" rx="16" fill="#a78bfa" stroke="#141414" stroke-width="4" />
+  <!-- Top Right Arrow (Teach) -->
+  <path
+    d="M19 24H41M41 24L34 17M41 24L34 31"
+    stroke="#141414"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Bottom Left Arrow (Learn) -->
+  <path
+    d="M41 38H19M19 38L26 31M19 38L26 45"
+    stroke="#141414"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
+

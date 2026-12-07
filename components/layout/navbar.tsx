@@ -39,19 +39,25 @@ export async function Navbar() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-2 md:flex"
+          className="hidden items-center gap-1.5 md:flex"
         >
           <Link
             href="/#subjects"
             className="rounded-full px-3.5 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-cream hover:text-ink"
           >
-            Subjects
+            Skills
           </Link>
           <Link
             href="/#how-it-works"
             className="rounded-full px-3.5 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-cream hover:text-ink"
           >
             How it works
+          </Link>
+          <Link
+            href="/#safety"
+            className="rounded-full px-3.5 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-cream hover:text-ink"
+          >
+            Safety
           </Link>
           <Link
             href="/#faq"
