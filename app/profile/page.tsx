@@ -9,7 +9,11 @@ import {
   type BannerThemeId,
 } from "@/lib/profile/banners";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/types/database";
+import type {
+  Profile,
+  StudentPublicProfile,
+  SwapRequestWithPeer,
+} from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -58,13 +62,32 @@ export default async function ProfilePage() {
     redirect("/onboarding");
   }
 
-  const { data: skills } = await supabase
-    .from("user_skills")
-    .select(
-      "id, user_id, skill_name, category, skill_type, proficiency, created_at"
-    )
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: true });
+  const [{ data: skills }, { data: publicRows }, { data: swapsRows }] =
+    await Promise.all([
+      supabase
+        .from("user_skills")
+        .select(
+          "id, user_id, skill_name, category, skill_type, proficiency, created_at"
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true }),
+      supabase.rpc("get_student_public_profile", { p_user_id: user.id }),
+      supabase.rpc("list_my_swaps"),
+    ]);
+
+  const incomingCount = ((swapsRows ?? []) as SwapRequestWithPeer[]).filter(
+    (s) => s.recipient_id === user.id && s.status === "pending"
+  ).length;
+
+  const publicMeta = ((publicRows ?? []) as StudentPublicProfile[])[0] ?? null;
+  const averageRating =
+    typeof publicMeta?.average_rating === "number"
+      ? publicMeta.average_rating
+      : publicMeta?.average_rating
+        ? Number(publicMeta.average_rating)
+        : null;
+  const reviewsCount = publicMeta?.reviews_count ?? 0;
+  const reviews = Array.isArray(publicMeta?.reviews) ? publicMeta.reviews : [];
 
   const displayName =
     profile.full_name ??
@@ -89,6 +112,7 @@ export default async function ProfilePage() {
         initials={initials}
         avatarUrl={profile.avatar_url ?? null}
         activeTab="profile"
+        incomingSwapsCount={incomingCount}
       />
 
       <main
@@ -99,6 +123,9 @@ export default async function ProfilePage() {
           profile={profile}
           initialSkills={skills ?? []}
           initialBanner={initialBanner}
+          averageRating={averageRating}
+          reviewsCount={reviewsCount}
+          reviews={reviews}
         />
       </main>
     </div>

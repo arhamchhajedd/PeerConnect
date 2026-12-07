@@ -24,7 +24,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   mustard:
     "sticker-pill bg-mustard text-ink hover:bg-[#f7b33d]",
   coral:
-    "sticker-pill bg-coral text-white hover:bg-[#f47b89]",
+    "sticker-pill bg-coral text-ink hover:bg-[#f47b89]",
   secondary:
     "sticker-pill bg-surface text-ink hover:bg-cream",
   ghost:

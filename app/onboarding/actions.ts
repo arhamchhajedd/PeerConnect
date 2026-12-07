@@ -251,6 +251,8 @@ export async function addSkillAction(input: {
   }
 
   revalidatePath("/onboarding");
+  revalidatePath("/profile");
+  revalidatePath("/dashboard");
   return { status: "success", skill: data };
 }
 
@@ -283,6 +285,8 @@ export async function removeSkillAction(
   }
 
   revalidatePath("/onboarding");
+  revalidatePath("/profile");
+  revalidatePath("/dashboard");
   return { status: "success" };
 }
 

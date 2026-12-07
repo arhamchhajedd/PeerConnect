@@ -7,15 +7,20 @@ import {
   Clock,
   FileText,
   Inbox,
+  MessageCircle,
   Send,
   ShieldCheck,
+  Star,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 
 import { respondToSwapAction } from "@/app/swaps/actions";
+import { CompleteReviewModal } from "@/components/swaps/complete-review-modal";
 import { Button } from "@/components/ui/button";
+import { formatShortDate } from "@/lib/format/date";
 import { computeSwapLimits } from "@/lib/validation/swaps";
 import type { SwapRequestWithPeer } from "@/types/database";
 
@@ -43,6 +48,9 @@ export function SwapsBoard({
   const [activeTab, setActiveTab] = useState<SwapsTab>("incoming");
   const [actionError, setActionError] = useState<string | null>(initialError);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [reviewSwap, setReviewSwap] = useState<SwapRequestWithPeer | null>(
+    null
+  );
   const [, startTransition] = useTransition();
 
   const limits = useMemo(
@@ -242,23 +250,30 @@ export function SwapsBoard({
                   {/* Peer Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[16px] border-2 border-ink bg-lavender text-sm font-extrabold text-ink shadow-[2px_2px_0_#141414]">
+                      <Link
+                        href={`/students/${swap.peer_id}`}
+                        className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[16px] border-2 border-ink bg-lavender text-sm font-extrabold text-ink shadow-[2px_2px_0_#141414] transition-transform hover:scale-105"
+                      >
                         {swap.peer_avatar_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <Image
                             src={swap.peer_avatar_url}
                             alt={swap.peer_name}
+                            width={48}
+                            height={48}
                             className="h-full w-full object-cover"
                           />
                         ) : (
                           getInitials(swap.peer_name)
                         )}
-                      </div>
+                      </Link>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <h3 className="truncate text-base font-extrabold text-ink">
+                          <Link
+                            href={`/students/${swap.peer_id}`}
+                            className="truncate text-base font-extrabold text-ink hover:underline"
+                          >
                             {swap.peer_name}
-                          </h3>
+                          </Link>
                           {swap.peer_has_id_card ? (
                             <span className="inline-flex items-center gap-0.5 rounded-full border border-ink bg-mint px-2 py-0.5 text-[10px] font-extrabold text-ink">
                               <ShieldCheck className="h-3 w-3 stroke-[2.5]" />
@@ -330,7 +345,7 @@ export function SwapsBoard({
                 {/* Action Footer */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink bg-background px-5 py-3">
                   <span className="text-[11px] font-bold text-muted-foreground">
-                    {new Date(swap.created_at).toLocaleDateString()}
+                    {formatShortDate(swap.created_at)}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -374,17 +389,48 @@ export function SwapsBoard({
                     ) : null}
 
                     {swap.status === "accepted" ? (
-                      <Button
-                        type="button"
-                        variant="lavender"
-                        size="sm"
-                        isLoading={isBusy}
-                        loadingText="Updating..."
-                        onClick={() => handleAction(swap.id, "complete")}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" />
-                        <span>Mark completed</span>
-                      </Button>
+                      <>
+                        <Link
+                          href={`/messages?swap=${swap.id}`}
+                          className="sticker-pill inline-flex h-9 items-center gap-1.5 bg-charcoal px-4 text-xs font-extrabold text-white"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5 stroke-[2.5]" />
+                          <span>Message</span>
+                        </Link>
+                        <Button
+                          type="button"
+                          variant="lavender"
+                          size="sm"
+                          disabled={isBusy}
+                          onClick={() => setReviewSwap(swap)}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" />
+                          <span>Mark completed</span>
+                        </Button>
+                      </>
+                    ) : null}
+
+                    {swap.status === "completed" ? (
+                      <>
+                        {!swap.has_reviewed ? (
+                          <Button
+                            type="button"
+                            variant="mustard"
+                            size="sm"
+                            onClick={() => setReviewSwap(swap)}
+                          >
+                            <Star className="h-3.5 w-3.5 fill-ink stroke-[2.5]" />
+                            <span>Rate peer</span>
+                          </Button>
+                        ) : null}
+                        <Link
+                          href={`/messages?swap=${swap.id}`}
+                          className="sticker-pill inline-flex h-9 items-center gap-1.5 bg-surface px-4 text-xs font-extrabold text-ink"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5 stroke-[2.5]" />
+                          <span>View chat</span>
+                        </Link>
+                      </>
                     ) : null}
                   </div>
                 </div>
@@ -393,6 +439,20 @@ export function SwapsBoard({
           })}
         </div>
       )}
+      <CompleteReviewModal
+        key={reviewSwap?.id ?? "closed"}
+        swap={reviewSwap}
+        onClose={() => setReviewSwap(null)}
+        onSuccess={(swapId) => {
+          setSwaps((prev) =>
+            prev.map((item) =>
+              item.id === swapId
+                ? { ...item, status: "completed", has_reviewed: true }
+                : item
+            )
+          );
+        }}
+      />
     </div>
   );
 }

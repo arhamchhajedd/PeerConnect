@@ -22,6 +22,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
@@ -64,7 +65,7 @@ const CATEGORY_ICONS: Record<
 const AVATAR_COLORS = [
   "bg-lavender text-ink",
   "bg-mustard text-ink",
-  "bg-coral text-white",
+  "bg-coral text-ink",
   "bg-teal text-white",
   "bg-peach text-ink",
 ] as const;
@@ -487,7 +488,7 @@ export function PeerDiscoveryBoard({
                 onClick={() => setMode("teach")}
                 className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-extrabold transition-all cursor-pointer sm:text-sm ${
                   !isLearningMode
-                    ? "border-2 border-ink bg-coral text-white shadow-[2px_2px_0_#141414]"
+                    ? "border-2 border-ink bg-coral text-ink shadow-[2px_2px_0_#141414]"
                     : "text-muted-foreground hover:text-ink"
                 }`}
               >
@@ -753,7 +754,7 @@ export function PeerDiscoveryBoard({
                   isActive
                     ? isLearningMode
                       ? "bg-teal text-white"
-                      : "bg-coral text-white"
+                      : "bg-coral text-ink"
                     : "bg-surface text-ink hover:bg-cream"
                 }`}
               >
@@ -781,7 +782,7 @@ export function PeerDiscoveryBoard({
               className={`flex h-9 w-9 items-center justify-center rounded-[12px] border-2 border-ink shadow-[2px_2px_0_#141414] ${
                 isLearningMode
                   ? "bg-teal text-white"
-                  : "bg-coral text-white"
+                  : "bg-coral text-ink"
               }`}
             >
               <Users className="h-4 w-4 stroke-[2.5]" />
@@ -906,30 +907,35 @@ export function PeerDiscoveryBoard({
                     className="sticker-card sticker-press flex flex-col justify-between overflow-hidden bg-surface"
                   >
                     <div className="p-5">
-                      {/* Card Header */}
+                      {/* Card Header — Clickable link to student's profile */}
                       <div className="flex items-start gap-3.5">
-                        <div
-                          className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border-2 border-ink text-base font-extrabold shadow-[2px_2px_0_#141414] ${getAvatarStyle(
+                        <Link
+                          href={`/students/${peer.user_id}`}
+                          className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border-2 border-ink text-base font-extrabold shadow-[2px_2px_0_#141414] transition-transform hover:scale-105 ${getAvatarStyle(
                             peer.user_id
                           )}`}
                         >
                           {peer.avatar_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
+                            <Image
                               src={peer.avatar_url}
                               alt={peer.display_name}
+                              width={52}
+                              height={52}
                               className="h-full w-full object-cover"
                             />
                           ) : (
                             getInitials(peer.display_name)
                           )}
-                        </div>
+                        </Link>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <h3 className="truncate text-base font-extrabold text-ink">
+                            <Link
+                              href={`/students/${peer.user_id}`}
+                              className="truncate text-base font-extrabold text-ink hover:underline"
+                            >
                               {peer.display_name}
-                            </h3>
+                            </Link>
                             {peer.has_id_card ? (
                               <span
                                 title="College ID uploaded"

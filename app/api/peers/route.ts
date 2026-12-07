@@ -70,10 +70,10 @@ export async function GET(request: NextRequest) {
   }
 
   if (rpcResult.error) {
+    console.error("[api/peers]", rpcResult.error.message);
     return NextResponse.json(
       {
-        error:
-          "Could not load students. Make sure migrations 0004–0007 have been applied in Supabase SQL Editor.",
+        error: "Could not load students right now. Please try again.",
       },
       { status: 500 }
     );

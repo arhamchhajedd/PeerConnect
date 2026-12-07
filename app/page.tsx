@@ -48,7 +48,7 @@ const HOW_IT_WORKS_STEPS = [
     description:
       "PeerConnect pairs you with students at your university whose strengths cover your gaps — and vice versa.",
     bg: "bg-peach",
-    badgeBg: "bg-coral text-white",
+    badgeBg: "bg-coral text-ink",
     icon: Compass,
   },
   {
@@ -76,7 +76,7 @@ const WHY_CARDS = [
     title: "Peers who know your courses",
     description:
       "Match only with students at your own college who share the same syllabus, professors, and exam timeline.",
-    bg: "bg-coral text-white",
+    bg: "bg-coral text-ink",
     tagBg: "bg-cream text-ink",
   },
   {
@@ -223,14 +223,14 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  <h2 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white">
+                  <h2 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-ink">
                     English ⇄ Maths Swap
                   </h2>
 
                   <div className="mt-5 space-y-3">
                     {/* Student A */}
                     <div className="flex items-center gap-3.5 rounded-[20px] border-2 border-ink bg-surface p-3.5 shadow-[3px_3px_0_#141414]">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] border-2 border-ink bg-coral text-sm font-extrabold text-white">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] border-2 border-ink bg-coral text-sm font-extrabold text-ink">
                         A
                       </div>
                       <div className="min-w-0 flex-1">

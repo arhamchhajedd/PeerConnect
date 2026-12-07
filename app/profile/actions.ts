@@ -97,6 +97,8 @@ export async function updateProfileAction(
 
   revalidatePath("/profile");
   revalidatePath("/dashboard");
+  revalidatePath("/swaps");
+  revalidatePath("/messages");
 
   return {
     status: "success",
@@ -220,6 +222,8 @@ export async function uploadAvatarAction(
 
   revalidatePath("/profile");
   revalidatePath("/dashboard");
+  revalidatePath("/swaps");
+  revalidatePath("/messages");
 
   return {
     status: "success",
@@ -259,6 +263,8 @@ export async function removeAvatarAction(): Promise<AvatarActionResult> {
 
   revalidatePath("/profile");
   revalidatePath("/dashboard");
+  revalidatePath("/swaps");
+  revalidatePath("/messages");
 
   return {
     status: "success",

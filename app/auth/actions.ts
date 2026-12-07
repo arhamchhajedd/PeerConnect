@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getAllowedCampusDomains, getSiteUrl } from "@/lib/env";
@@ -16,22 +15,6 @@ export interface AuthActionState {
   status: "idle" | "error" | "success";
   message?: string;
   fieldErrors?: AuthFieldErrors;
-}
-
-async function resolveOrigin(): Promise<string> {
-  const headerList = await headers();
-  const originHeader = headerList.get("origin");
-  if (originHeader) {
-    try {
-      const parsed = new URL(originHeader);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        return parsed.origin;
-      }
-    } catch {
-      // Fallback to configured site URL
-    }
-  }
-  return getSiteUrl();
 }
 
 export async function signInAction(
@@ -116,7 +99,7 @@ export async function signUpAction(
     };
   }
 
-  const origin = await resolveOrigin();
+  const origin = getSiteUrl();
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signUp({

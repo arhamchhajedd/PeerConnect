@@ -46,7 +46,7 @@ const STEPS = [
     number: 1,
     title: "Personal details",
     subtitle: "Name, DOB, phone & address",
-    accentBg: "bg-coral text-white",
+    accentBg: "bg-coral text-ink",
     icon: UserRound,
   },
   {
@@ -556,7 +556,7 @@ export function OnboardingWizard({
           {step === 1 ? (
             <section aria-labelledby="step-1-heading">
               <div className="mb-9 space-y-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-coral px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-white shadow-[2px_2px_0_#141414]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-coral px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink shadow-[2px_2px_0_#141414]">
                   <UserRound className="h-3.5 w-3.5 stroke-[2.5]" />
                   Step 01 of 03
                 </span>
@@ -1062,7 +1062,7 @@ export function OnboardingWizard({
                     onClick={() => setSkillType("learn")}
                     className={`sticker-pill h-10 text-xs font-extrabold cursor-pointer ${
                       skillType === "learn"
-                        ? "bg-coral text-white"
+                        ? "bg-coral text-ink"
                         : "bg-surface text-ink"
                     }`}
                   >

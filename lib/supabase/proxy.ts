@@ -4,7 +4,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv, hasSupabasePublicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/onboarding", "/profile", "/swaps"];
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/onboarding",
+  "/profile",
+  "/swaps",
+  "/messages",
+  "/students",
+];
 const AUTH_ONLY_PATHS = ["/login", "/signup"];
 
 function isProtectedPath(pathname: string): boolean {

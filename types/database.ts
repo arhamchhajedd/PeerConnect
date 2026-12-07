@@ -37,6 +37,47 @@ export interface SwapRequestWithPeer {
   peer_year: number | null;
   peer_avatar_url: string | null;
   peer_has_id_card: boolean;
+  has_reviewed?: boolean;
+}
+
+export interface ProfileReviewItem {
+  id: string;
+  rating: number;
+  review_text: string | null;
+  created_at: string;
+  reviewer_id: string;
+  reviewer_name: string;
+  reviewer_avatar_url: string | null;
+  offered_skill: string;
+  requested_skill: string;
+}
+
+export interface SwapMessage {
+  id: string;
+  swap_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+}
+
+export interface StudentPublicProfile {
+  user_id: string;
+  display_name: string;
+  campus_name: string | null;
+  department: string | null;
+  year_of_study: number | null;
+  city: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  banner_theme: BannerThemeId | null;
+  has_id_card: boolean;
+  completed_swaps_count: number;
+  average_rating?: number | null;
+  reviews_count?: number;
+  reviews?: ProfileReviewItem[];
+  teach_skills: CampusPeerSkillTag[];
+  learn_skills: CampusPeerSkillTag[];
+  joined_at: string;
 }
 
 export interface SwapUsageLimits {
@@ -240,6 +281,38 @@ export interface Database {
         };
         Relationships: [];
       };
+      swap_messages: {
+        Row: {
+          id: string;
+          swap_id: string;
+          sender_id: string;
+          body: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          swap_id: string;
+          sender_id: string;
+          body: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          swap_id?: string;
+          sender_id?: string;
+          body?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "swap_messages_swap_id_fkey";
+            columns: ["swap_id"];
+            isOneToOne: false;
+            referencedRelation: "swap_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -272,6 +345,20 @@ export interface Database {
       list_my_swaps: {
         Args: Record<string, never>;
         Returns: SwapRequestWithPeer[];
+      };
+      get_student_public_profile: {
+        Args: {
+          p_user_id: string;
+        };
+        Returns: StudentPublicProfile[];
+      };
+      complete_swap_and_review: {
+        Args: {
+          p_swap_id: string;
+          p_rating: number;
+          p_review_text?: string | null;
+        };
+        Returns: string;
       };
     };
     Enums: Record<string, never>;

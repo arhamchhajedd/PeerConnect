@@ -9,8 +9,11 @@ import {
   Plus,
   Shuffle,
   Sparkles,
+  Star,
   X,
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 
 import { addSkillAction, removeSkillAction } from "@/app/onboarding/actions";
@@ -23,6 +26,7 @@ import { AvatarEditorModal } from "@/components/profile/avatar-editor-modal";
 import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input";
 import { StickerSelect } from "@/components/ui/select";
+import { formatShortDate } from "@/lib/format/date";
 import {
   BANNER_PRESETS,
   BANNER_THEMES,
@@ -31,6 +35,7 @@ import {
 } from "@/lib/profile/banners";
 import type {
   Profile,
+  ProfileReviewItem,
   SkillProficiency,
   SkillType,
   UserSkill,
@@ -103,21 +108,27 @@ interface ProfileViewProps {
   profile: Profile;
   initialSkills: UserSkill[];
   initialBanner: BannerThemeId;
+  averageRating?: number | null;
+  reviewsCount?: number;
+  reviews?: ProfileReviewItem[];
 }
 
 export function ProfileView({
   profile,
   initialSkills,
   initialBanner,
+  averageRating = null,
+  reviewsCount = 0,
+  reviews = [],
 }: ProfileViewProps) {
   const [bannerTheme, setBannerTheme] = useState<BannerThemeId>(initialBanner);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(
     profile.avatar_url ?? null
   );
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
-  const [activeEditorTab, setActiveEditorTab] = useState<"details" | "skills">(
-    "details"
-  );
+  const [activeEditorTab, setActiveEditorTab] = useState<
+    "details" | "skills" | "reviews"
+  >("details");
   const [, startBannerTransition] = useTransition();
 
   // Editable Profile fields (live-synced to preview card!)
@@ -282,10 +293,11 @@ export function ProfileView({
                   className={`group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-surface text-2xl font-extrabold shadow-sm ring-2 ring-ink/15 cursor-pointer ${preset.avatarBgClass}`}
                 >
                   {avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={avatarUrl}
                       alt={`${displayName} profile photo`}
+                      width={112}
+                      height={112}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -334,7 +346,14 @@ export function ProfileView({
                     {yearLabel}
                   </span>
                 ) : null}
-                <span className="rounded-full bg-coral px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                {averageRating !== null && reviewsCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-ink bg-cream px-2.5 py-0.5 text-[11px] font-extrabold text-ink">
+                    <Star className="h-3 w-3 fill-mustard text-ink stroke-[2]" />
+                    <span>{averageRating.toFixed(1)}</span>
+                    <span className="opacity-70">({reviewsCount})</span>
+                  </span>
+                ) : null}
+                <span className="rounded-full bg-coral px-2.5 py-0.5 text-[11px] font-extrabold text-ink">
                   Peer
                 </span>
               </div>
@@ -440,6 +459,18 @@ export function ProfileView({
             >
               <Sparkles className="h-3.5 w-3.5 stroke-[2.5]" />
               <span>Edit skills ({skills.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveEditorTab("reviews")}
+              className={`sticker-pill inline-flex h-10 items-center gap-2 px-4 text-xs font-extrabold cursor-pointer ${
+                activeEditorTab === "reviews"
+                  ? "bg-lavender text-ink"
+                  : "bg-surface text-ink"
+              }`}
+            >
+              <Star className="h-3.5 w-3.5 stroke-[2.5]" />
+              <span>Reviews ({reviewsCount})</span>
             </button>
           </div>
         </div>
@@ -732,7 +763,7 @@ export function ProfileView({
               </Button>
             </div>
           </form>
-        ) : (
+        ) : activeEditorTab === "skills" ? (
           /* Tab 2: Manage Teach & Learn Skills */
           <div className="space-y-6">
             <form
@@ -765,7 +796,7 @@ export function ProfileView({
                   onClick={() => setSkillType("learn")}
                   className={`sticker-pill h-10 text-xs font-extrabold cursor-pointer ${
                     skillType === "learn"
-                      ? "bg-coral text-white"
+                      ? "bg-coral text-ink"
                       : "bg-surface text-ink"
                   }`}
                 >
@@ -878,6 +909,71 @@ export function ProfileView({
                 </ul>
               </div>
             </div>
+          </div>
+        ) : (
+          /* Tab 3: Reviews Received */
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-ink bg-cream px-5 py-4">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.06em] text-muted-foreground">
+                  Your peer rating
+                </p>
+                <p className="mt-0.5 text-2xl font-extrabold text-ink">
+                  {averageRating !== null && reviewsCount > 0
+                    ? `${averageRating.toFixed(1)} / 5.0`
+                    : "No ratings yet"}
+                </p>
+              </div>
+              <span className="rounded-full border-2 border-ink bg-surface px-3.5 py-1 text-xs font-extrabold text-ink">
+                {reviewsCount} {reviewsCount === 1 ? "review" : "reviews"}
+              </span>
+            </div>
+
+            {reviews.length === 0 ? (
+              <p className="rounded-2xl border-2 border-dashed border-ink/30 bg-surface px-5 py-10 text-center text-sm font-medium text-muted-foreground">
+                Complete skill swaps with campus peers to start collecting 5-star
+                reviews.
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {reviews.map((rev) => (
+                  <li
+                    key={rev.id}
+                    className="sticker-card-sm bg-surface p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Link
+                        href={`/students/${rev.reviewer_id}`}
+                        className="text-sm font-extrabold text-ink hover:underline"
+                      >
+                        {rev.reviewer_name}
+                      </Link>
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            className={`h-4 w-4 stroke-[2] ${
+                              star <= rev.rating
+                                ? "fill-mustard text-ink"
+                                : "fill-surface-muted text-ink/25"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="mt-1 text-[11px] font-bold text-muted-foreground">
+                      Swap: {rev.offered_skill} ⇄ {rev.requested_skill} ·{" "}
+                      {formatShortDate(rev.created_at)}
+                    </p>
+                    {rev.review_text ? (
+                      <p className="mt-2 text-sm font-medium leading-relaxed text-ink">
+                        {rev.review_text}
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>

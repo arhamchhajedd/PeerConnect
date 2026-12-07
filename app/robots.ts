@@ -10,7 +10,16 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/login", "/signup"],
-        disallow: ["/dashboard", "/onboarding", "/profile", "/swaps", "/api/", "/auth/"],
+        disallow: [
+          "/dashboard",
+          "/onboarding",
+          "/profile",
+          "/swaps",
+          "/messages",
+          "/students",
+          "/api/",
+          "/auth/",
+        ],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
