@@ -1,26 +1,156 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbf6f2;
+  --surface: #ffffff;
+  --surface-muted: #f4ece4;
+  --foreground: #141414;
+  --ink: #141414;
+  --muted-foreground: #5b564f;
+  --border: #141414;
+
+  /* Gen-Z EdTech Pastel & Sticker Palette */
+  --lavender: #a78bfa;
+  --lavender-deep: #8b5cf6;
+  --lavender-soft: #d9ceff;
+  --coral: #f26a7a;
+  --coral-soft: #ffd9df;
+  --teal: #2f7f6f;
+  --teal-soft: #d2f1e8;
+  --cream: #fff8d6;
+  --mustard: #f5a623;
+  --peach: #ffe3c4;
+  --charcoal: #1e1e1e;
+  --mint: #86efac;
+
+  --primary: #1e1e1e;
+  --primary-hover: #313131;
+  --primary-foreground: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-ink: var(--ink);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-lavender: var(--lavender);
+  --color-lavender-deep: var(--lavender-deep);
+  --color-lavender-soft: var(--lavender-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-cream: var(--cream);
+  --color-mustard: var(--mustard);
+  --color-peach: var(--peach);
+  --color-charcoal: var(--charcoal);
+  --color-mint: var(--mint);
+  --font-sans: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--lavender);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Sticker Surfaces & Tactile Motion */
+.sticker-card {
+  border: 2.5px solid var(--ink);
+  border-radius: 30px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.sticker-card-sm {
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.sticker-pill {
+  border: 2px solid var(--ink);
+  border-radius: 9999px;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease;
+}
+
+.sticker-pill:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.sticker-pill:active:not(:disabled) {
+  transform: translate(2px, 2px) scale(0.98);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.sticker-press {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticker-press:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 6px 7px 0 var(--ink);
+}
+
+.sticker-press:active {
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes softPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+}
+
+.animate-soft-pulse {
+  animation: softPulse 2s ease-in-out infinite;
 }
