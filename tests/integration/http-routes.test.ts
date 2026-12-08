@@ -17,10 +17,7 @@ describe("Public pages & SEO routes", () => {
     assert.equal(res.status, 200);
     const html = await res.text();
     assert.ok(html.includes("PeerConnect"), "Missing PeerConnect brand copy");
-    assert.ok(
-      html.includes("application/ld+json"),
-      "Missing Schema.org JSON-LD script"
-    );
+    assert.ok(html.includes("application/ld+json"), "Missing Schema.org JSON-LD script");
     assert.ok(html.includes("FAQPage"), "Missing FAQPage structured data");
   });
 

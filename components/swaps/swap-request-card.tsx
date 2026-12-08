@@ -118,15 +118,21 @@ function SwapCardActions({
     return (
       <>
         <Button
-          type="button" variant="secondary" size="sm" disabled={isBusy}
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={isBusy}
           onClick={() => onAction(swap.id, "decline")}
         >
           <X className="h-3.5 w-3.5 stroke-[2.5]" />
           <span>Decline</span>
         </Button>
         <Button
-          type="button" variant="primary" size="sm"
-          isLoading={isBusy} loadingText="..."
+          type="button"
+          variant="primary"
+          size="sm"
+          isLoading={isBusy}
+          loadingText="..."
           onClick={() => onAction(swap.id, "accept")}
         >
           <Check className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -139,8 +145,11 @@ function SwapCardActions({
   if (swap.status === "pending" && isRequester) {
     return (
       <Button
-        type="button" variant="secondary" size="sm"
-        isLoading={isBusy} loadingText="Cancelling..."
+        type="button"
+        variant="secondary"
+        size="sm"
+        isLoading={isBusy}
+        loadingText="Cancelling..."
         onClick={() => onAction(swap.id, "cancel")}
       >
         Cancel request
@@ -159,8 +168,11 @@ function SwapCardActions({
           <span>Message</span>
         </Link>
         <Button
-          type="button" variant="lavender" size="sm"
-          disabled={isBusy} onClick={() => onOpenReview(swap)}
+          type="button"
+          variant="lavender"
+          size="sm"
+          disabled={isBusy}
+          onClick={() => onOpenReview(swap)}
         >
           <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" />
           <span>Mark completed</span>
@@ -174,7 +186,9 @@ function SwapCardActions({
       <>
         {!swap.has_reviewed ? (
           <Button
-            type="button" variant="mustard" size="sm"
+            type="button"
+            variant="mustard"
+            size="sm"
             onClick={() => onOpenReview(swap)}
           >
             <Star className="h-3.5 w-3.5 fill-ink stroke-[2.5]" />
@@ -223,9 +237,7 @@ export function SwapRequestCard({
             <p className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-muted-foreground">
               {isRequester ? "You learn" : "They want to learn"}
             </p>
-            <p className="mt-1 font-extrabold text-ink">
-              {swap.requested_skill}
-            </p>
+            <p className="mt-1 font-extrabold text-ink">{swap.requested_skill}</p>
           </div>
         </div>
 

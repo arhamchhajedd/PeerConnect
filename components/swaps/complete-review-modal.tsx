@@ -74,9 +74,7 @@ function StarRatingInput({
             >
               <Star
                 className={`h-9 w-9 stroke-[2] transition-colors ${
-                  isFilled
-                    ? "fill-mustard text-ink"
-                    : "fill-surface-muted text-ink/35"
+                  isFilled ? "fill-mustard text-ink" : "fill-surface-muted text-ink/35"
                 }`}
               />
             </button>
@@ -248,9 +246,7 @@ export function CompleteReviewModal({
               loadingText="Saving..."
             >
               <CheckCircle2 className="h-4 w-4 stroke-[2.5]" />
-              <span>
-                {isAlreadyCompleted ? "Submit review" : "Complete & rate"}
-              </span>
+              <span>{isAlreadyCompleted ? "Submit review" : "Complete & rate"}</span>
             </Button>
           </div>
         </form>

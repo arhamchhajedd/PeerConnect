@@ -69,14 +69,8 @@ function LoginFormFields({
 /**
  * Renders the login form with server-action validation feedback and safe redirect preservation.
  */
-export function LoginForm({
-  nextPath,
-  callbackError,
-}: LoginFormProps): ReactElement {
-  const [state, formAction, isPending] = useActionState(
-    signInAction,
-    INITIAL_STATE
-  );
+export function LoginForm({ nextPath, callbackError }: LoginFormProps): ReactElement {
+  const [state, formAction, isPending] = useActionState(signInAction, INITIAL_STATE);
   const bannerError = resolveBannerError(state, callbackError);
 
   return (

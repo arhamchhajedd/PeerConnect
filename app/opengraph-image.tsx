@@ -128,42 +128,40 @@ function renderFeaturePills(): ReactElement {
  */
 export default function OpenGraphImage(): ImageResponse {
   return new ImageResponse(
-    (
-      <div style={CANVAS_STYLE}>
-        {renderHeader()}
+    <div style={CANVAS_STYLE}>
+      {renderHeader()}
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              fontSize: "64px",
-              fontWeight: WEIGHT_BLACK,
-              lineHeight: HEADLINE_LINE_HEIGHT,
-              letterSpacing: "-0.04em",
-            }}
-          >
-            <span>Teach what you&apos;re good at.</span>
-            <span style={HIGHLIGHT_STYLE}>Learn what you need.</span>
-          </div>
-
-          <p
-            style={{
-              margin: 0,
-              fontSize: "24px",
-              fontWeight: WEIGHT_SEMIBOLD,
-              color: "#5b564f",
-              maxWidth: "880px",
-            }}
-          >
-            Trade skills directly with complementary peers on your campus—no
-            paid tutors, real-time accepted chat, and 5-star peer reviews.
-          </p>
+      <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            fontSize: "64px",
+            fontWeight: WEIGHT_BLACK,
+            lineHeight: HEADLINE_LINE_HEIGHT,
+            letterSpacing: "-0.04em",
+          }}
+        >
+          <span>Teach what you&apos;re good at.</span>
+          <span style={HIGHLIGHT_STYLE}>Learn what you need.</span>
         </div>
 
-        {renderFeaturePills()}
+        <p
+          style={{
+            margin: 0,
+            fontSize: "24px",
+            fontWeight: WEIGHT_SEMIBOLD,
+            color: "#5b564f",
+            maxWidth: "880px",
+          }}
+        >
+          Trade skills directly with complementary peers on your campus—no paid tutors,
+          real-time accepted chat, and 5-star peer reviews.
+        </p>
       </div>
-    ),
+
+      {renderFeaturePills()}
+    </div>,
     { ...size }
   );
 }

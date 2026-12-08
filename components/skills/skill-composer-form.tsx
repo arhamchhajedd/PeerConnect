@@ -81,9 +81,7 @@ function ProficiencyRow({
               type="button"
               onClick={() => onChange(option.value)}
               className={`rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold transition-colors cursor-pointer ${
-                isActive
-                  ? "bg-charcoal text-white"
-                  : "bg-surface text-ink hover:bg-peach"
+                isActive ? "bg-charcoal text-white" : "bg-surface text-ink hover:bg-peach"
               }`}
             >
               {option.label}
@@ -110,10 +108,7 @@ function QuickSkillChips({
     <div className="border-t-2 border-ink/10 pt-3.5">
       <p className="mb-2 text-xs font-bold text-ink">
         Quick add to{" "}
-        <span className="underline">
-          {skillType === "teach" ? "Teach" : "Learn"}
-        </span>
-        :
+        <span className="underline">{skillType === "teach" ? "Teach" : "Learn"}</span>:
       </p>
       <div className="flex flex-wrap gap-2">
         {QUICK_SKILLS.map((suggested) => {

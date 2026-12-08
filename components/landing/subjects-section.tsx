@@ -44,10 +44,7 @@ export function SubjectsSection(): ReactElement {
               href="/signup"
               className={`sticker-pill snap-start inline-flex shrink-0 items-center justify-center gap-2.5 ${subject.bg} px-4 py-3 text-sm font-extrabold text-ink md:w-full`}
             >
-              <Icon
-                className="h-4 w-4 shrink-0 stroke-[2.5]"
-                aria-hidden="true"
-              />
+              <Icon className="h-4 w-4 shrink-0 stroke-[2.5]" aria-hidden="true" />
               <span className="whitespace-nowrap">{subject.name}</span>
             </Link>
           );

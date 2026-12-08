@@ -4,23 +4,23 @@
  * Client state and data-fetching hook powering the dual-mode peer discovery dashboard.
  */
 
-import {
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-  useTransition,
-  type RefObject,
-} from "react";
+import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 
 import { updatePeerPreferenceAction } from "@/app/dashboard/actions";
 import { useInfiniteScrollTrigger } from "@/hooks/use-infinite-scroll";
+import {
+  createInitialFeed,
+  type CampusScope,
+  type DashboardMode,
+  type FeedState,
+  type PeerDiscoveryController,
+  type UsePeerDiscoveryOptions,
+} from "@/hooks/use-peer-discovery-types";
 import type { DashboardCategoryFilter } from "@/lib/skills/categories";
 import {
   fetchPeersApi,
   filterAndRankPeers,
   mergeUniquePeers,
-  type CampusScope,
 } from "@/lib/skills/peer-feed";
 import type {
   CampusPeerItem,
@@ -28,80 +28,15 @@ import type {
   SkillType,
   SwapStatus,
   SwapUsageLimits,
-  UserSkill,
 } from "@/types/database";
 
-export type { CampusScope };
-export type DashboardMode = "learn" | "teach";
-
-export interface FeedState {
-  items: CampusPeerItem[];
-  hasMore: boolean;
-  nextOffset: number;
-  loadingInitial: boolean;
-  loadingMore: boolean;
-  error: string | null;
-}
-
-export interface UsePeerDiscoveryOptions {
-  myTeachSkills: UserSkill[];
-  myLearnSkills: UserSkill[];
-  initialPreferredGender: PreferredPeerGender;
-  initialSwapLimits: SwapUsageLimits;
-  initialPeerSwapStatuses: Record<string, SwapStatus>;
-  initialLearnItems: CampusPeerItem[];
-  initialLearnHasMore: boolean;
-  initialTeachItems: CampusPeerItem[];
-  initialTeachHasMore: boolean;
-  initialError?: string | null;
-}
-
-export interface PeerDiscoveryController {
-  mode: DashboardMode;
-  isLearningMode: boolean;
-  selectedCategory: DashboardCategoryFilter;
-  selectedScope: CampusScope;
-  searchQuery: string;
-  preferredGender: PreferredPeerGender;
-  prefError: string | null;
-  isUpdatingPref: boolean;
-  activeFeed: FeedState;
-  visiblePeers: CampusPeerItem[];
-  activeMatchSet: ReadonlySet<string>;
-  activeSwapPeer: CampusPeerItem | null;
-  swapLimits: SwapUsageLimits;
-  peerSwapStatuses: Record<string, SwapStatus>;
-  sentinelRef: RefObject<HTMLDivElement | null>;
-  setMode: (mode: DashboardMode) => void;
-  setSearchQuery: (query: string) => void;
-  setActiveSwapPeer: (peer: CampusPeerItem | null) => void;
-  clearPrefError: () => void;
-  selectCategory: (category: DashboardCategoryFilter) => void;
-  selectScope: (scope: CampusScope) => void;
-  selectPreferredGender: (
-    nextPref: PreferredPeerGender,
-    onDone: () => void
-  ) => void;
-  retryActiveFeed: () => void;
-  loadMore: () => void;
-  resetFilters: () => void;
-  recordSwapSent: (peerUserId: string) => void;
-}
-
-function createInitialFeed(
-  items: CampusPeerItem[],
-  hasMore: boolean,
-  error: string | null
-): FeedState {
-  return {
-    items,
-    hasMore,
-    nextOffset: items.length,
-    loadingInitial: false,
-    loadingMore: false,
-    error,
-  };
-}
+export type {
+  CampusScope,
+  DashboardMode,
+  FeedState,
+  PeerDiscoveryController,
+  UsePeerDiscoveryOptions,
+};
 
 function useDualPeerFeeds(options: UsePeerDiscoveryOptions) {
   const [teachFeed, setTeachFeed] = useState<FeedState>(() =>
@@ -170,8 +105,22 @@ function useDualPeerFeeds(options: UsePeerDiscoveryOptions) {
       const controller = new AbortController();
       abortRef.current = controller;
       void Promise.all([
-        fetchFeed({ type: "teach", category, scope, offset: 0, append: false, signal: controller.signal }),
-        fetchFeed({ type: "learn", category, scope, offset: 0, append: false, signal: controller.signal }),
+        fetchFeed({
+          type: "teach",
+          category,
+          scope,
+          offset: 0,
+          append: false,
+          signal: controller.signal,
+        }),
+        fetchFeed({
+          type: "learn",
+          category,
+          scope,
+          offset: 0,
+          append: false,
+          signal: controller.signal,
+        }),
       ]);
     },
     [fetchFeed]
@@ -187,15 +136,22 @@ export function usePeerDiscovery(
   options: UsePeerDiscoveryOptions
 ): PeerDiscoveryController {
   const [mode, setMode] = useState<DashboardMode>("learn");
-  const [selectedCategory, setSelectedCategory] = useState<DashboardCategoryFilter>("All");
+  const [selectedCategory, setSelectedCategory] =
+    useState<DashboardCategoryFilter>("All");
   const [selectedScope, setSelectedScope] = useState<CampusScope>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [preferredGender, setPreferredGender] = useState<PreferredPeerGender>(options.initialPreferredGender);
+  const [preferredGender, setPreferredGender] = useState<PreferredPeerGender>(
+    options.initialPreferredGender
+  );
   const [prefError, setPrefError] = useState<string | null>(null);
   const [isUpdatingPref, startPrefTransition] = useTransition();
   const [activeSwapPeer, setActiveSwapPeer] = useState<CampusPeerItem | null>(null);
-  const [swapLimits, setSwapLimits] = useState<SwapUsageLimits>(options.initialSwapLimits);
-  const [peerSwapStatuses, setPeerSwapStatuses] = useState<Record<string, SwapStatus>>(options.initialPeerSwapStatuses);
+  const [swapLimits, setSwapLimits] = useState<SwapUsageLimits>(
+    options.initialSwapLimits
+  );
+  const [peerSwapStatuses, setPeerSwapStatuses] = useState<Record<string, SwapStatus>>(
+    options.initialPeerSwapStatuses
+  );
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const { teachFeed, learnFeed, fetchFeed, refreshBothFeeds } = useDualPeerFeeds(options);
@@ -219,7 +175,15 @@ export function usePeerDiscovery(
       offset: activeFeed.nextOffset,
       append: true,
     });
-  }, [fetchFeed, activeFeedType, selectedCategory, selectedScope, activeFeed.loadingMore, activeFeed.hasMore, activeFeed.nextOffset]);
+  }, [
+    fetchFeed,
+    activeFeedType,
+    selectedCategory,
+    selectedScope,
+    activeFeed.loadingMore,
+    activeFeed.hasMore,
+    activeFeed.nextOffset,
+  ]);
 
   useInfiniteScrollTrigger(
     sentinelRef,
@@ -237,7 +201,10 @@ export function usePeerDiscovery(
     [activeFeed.items, searchQuery, activeMatchSet]
   );
 
-  function selectPreferredGender(nextPref: PreferredPeerGender, onDone: () => void): void {
+  function selectPreferredGender(
+    nextPref: PreferredPeerGender,
+    onDone: () => void
+  ): void {
     if (nextPref === preferredGender) {
       onDone();
       return;
@@ -256,10 +223,24 @@ export function usePeerDiscovery(
   }
 
   return {
-    mode, isLearningMode, selectedCategory, selectedScope, searchQuery,
-    preferredGender, prefError, isUpdatingPref, activeFeed, visiblePeers,
-    activeMatchSet, activeSwapPeer, swapLimits, peerSwapStatuses, sentinelRef,
-    setMode, setSearchQuery, setActiveSwapPeer,
+    mode,
+    isLearningMode,
+    selectedCategory,
+    selectedScope,
+    searchQuery,
+    preferredGender,
+    prefError,
+    isUpdatingPref,
+    activeFeed,
+    visiblePeers,
+    activeMatchSet,
+    activeSwapPeer,
+    swapLimits,
+    peerSwapStatuses,
+    sentinelRef,
+    setMode,
+    setSearchQuery,
+    setActiveSwapPeer,
     clearPrefError: () => setPrefError(null),
     selectCategory: (category) => {
       if (category !== selectedCategory) {
@@ -275,7 +256,13 @@ export function usePeerDiscovery(
     },
     selectPreferredGender,
     retryActiveFeed: () =>
-      void fetchFeed({ type: activeFeedType, category: selectedCategory, scope: selectedScope, offset: 0, append: false }),
+      void fetchFeed({
+        type: activeFeedType,
+        category: selectedCategory,
+        scope: selectedScope,
+        offset: 0,
+        append: false,
+      }),
     loadMore,
     resetFilters: () => {
       setSearchQuery("");

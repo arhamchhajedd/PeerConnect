@@ -5,13 +5,7 @@
 const HASH_MULTIPLIER = 31;
 const DEFAULT_BANNER_THEME = "sky" as const;
 
-export const BANNER_THEMES = [
-  "sky",
-  "pink",
-  "peach",
-  "mint",
-  "lavender",
-] as const;
+export const BANNER_THEMES = ["sky", "pink", "peach", "mint", "lavender"] as const;
 
 export type BannerThemeId = (typeof BANNER_THEMES)[number];
 
@@ -28,8 +22,7 @@ export const BANNER_PRESETS: Record<BannerThemeId, BannerPreset> = {
   sky: {
     id: "sky",
     label: "Sky",
-    gradientClass:
-      "bg-[linear-gradient(180deg,#A6E1FF_0%,#DCF3FF_55%,#FFFFFF_100%)]",
+    gradientClass: "bg-[linear-gradient(180deg,#A6E1FF_0%,#DCF3FF_55%,#FFFFFF_100%)]",
     avatarBgClass: "bg-[#D9F1FF] text-[#0E4F78]",
     accentTextClass: "text-[#0EA5E9]",
     swatchClass: "bg-[#A6E1FF]",
@@ -37,8 +30,7 @@ export const BANNER_PRESETS: Record<BannerThemeId, BannerPreset> = {
   pink: {
     id: "pink",
     label: "Rose",
-    gradientClass:
-      "bg-[linear-gradient(180deg,#FFB8D4_0%,#FFE3EE_55%,#FFFFFF_100%)]",
+    gradientClass: "bg-[linear-gradient(180deg,#FFB8D4_0%,#FFE3EE_55%,#FFFFFF_100%)]",
     avatarBgClass: "bg-[#FFE0EC] text-[#831843]",
     accentTextClass: "text-[#EC4899]",
     swatchClass: "bg-[#FFB8D4]",
@@ -46,8 +38,7 @@ export const BANNER_PRESETS: Record<BannerThemeId, BannerPreset> = {
   peach: {
     id: "peach",
     label: "Peach",
-    gradientClass:
-      "bg-[linear-gradient(180deg,#FFC999_0%,#FFEBDA_55%,#FFFFFF_100%)]",
+    gradientClass: "bg-[linear-gradient(180deg,#FFC999_0%,#FFEBDA_55%,#FFFFFF_100%)]",
     avatarBgClass: "bg-[#FFE6D0] text-[#7C2D12]",
     accentTextClass: "text-[#F97316]",
     swatchClass: "bg-[#FFC999]",
@@ -55,8 +46,7 @@ export const BANNER_PRESETS: Record<BannerThemeId, BannerPreset> = {
   mint: {
     id: "mint",
     label: "Mint",
-    gradientClass:
-      "bg-[linear-gradient(180deg,#9DF0DE_0%,#DCFBF4_55%,#FFFFFF_100%)]",
+    gradientClass: "bg-[linear-gradient(180deg,#9DF0DE_0%,#DCFBF4_55%,#FFFFFF_100%)]",
     avatarBgClass: "bg-[#D4F8F0] text-[#115E59]",
     accentTextClass: "text-[#14B8A6]",
     swatchClass: "bg-[#9DF0DE]",
@@ -64,8 +54,7 @@ export const BANNER_PRESETS: Record<BannerThemeId, BannerPreset> = {
   lavender: {
     id: "lavender",
     label: "Lavender",
-    gradientClass:
-      "bg-[linear-gradient(180deg,#D2B5FF_0%,#F0E5FF_55%,#FFFFFF_100%)]",
+    gradientClass: "bg-[linear-gradient(180deg,#D2B5FF_0%,#F0E5FF_55%,#FFFFFF_100%)]",
     avatarBgClass: "bg-[#ECE0FF] text-[#4C1D95]",
     accentTextClass: "text-[#8B5CF6]",
     swatchClass: "bg-[#D2B5FF]",
@@ -77,8 +66,7 @@ export const BANNER_PRESETS: Record<BannerThemeId, BannerPreset> = {
  */
 export function isValidBannerTheme(value: unknown): value is BannerThemeId {
   return (
-    typeof value === "string" &&
-    (BANNER_THEMES as readonly string[]).includes(value)
+    typeof value === "string" && (BANNER_THEMES as readonly string[]).includes(value)
   );
 }
 
@@ -97,9 +85,7 @@ export function getDefaultBannerTheme(seed: string): BannerThemeId {
 /**
  * Returns a random banner theme different from the current selection.
  */
-export function getRandomOtherBannerTheme(
-  current: BannerThemeId
-): BannerThemeId {
+export function getRandomOtherBannerTheme(current: BannerThemeId): BannerThemeId {
   const candidates = BANNER_THEMES.filter((theme) => theme !== current);
   const index = Math.floor(Math.random() * candidates.length);
   return candidates[index] ?? DEFAULT_BANNER_THEME;

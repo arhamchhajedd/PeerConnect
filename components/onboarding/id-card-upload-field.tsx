@@ -79,9 +79,14 @@ export function IdCardUploadField({
         }`}
       >
         <input
-          ref={fileInputRef} id="onboarding-id-card" name="idCardPhoto"
-          type="file" accept="image/jpeg,image/png,image/webp"
-          onChange={onFileChange} disabled={disabled} className="sr-only"
+          ref={fileInputRef}
+          id="onboarding-id-card"
+          name="idCardPhoto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={onFileChange}
+          disabled={disabled}
+          className="sr-only"
         />
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -102,8 +107,12 @@ export function IdCardUploadField({
           </div>
 
           <Button
-            type="button" variant="secondary" size="sm" disabled={disabled}
-            onClick={() => fileInputRef.current?.click()} className="shrink-0"
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={disabled}
+            onClick={() => fileInputRef.current?.click()}
+            className="shrink-0"
           >
             <Upload className="h-3.5 w-3.5 stroke-[2.5]" />
             <span>{hasPhoto ? "Change photo" : "Choose photo"}</span>

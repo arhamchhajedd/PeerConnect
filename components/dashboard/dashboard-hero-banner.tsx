@@ -137,8 +137,7 @@ function ActiveSkillsQuickCard({
       ) : (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {userActiveSkills.map((skill) => {
-            const category =
-              skill.category ?? inferSkillCategory(skill.skill_name);
+            const category = skill.category ?? inferSkillCategory(skill.skill_name);
             return (
               <button
                 key={skill.id}
@@ -181,10 +180,7 @@ export function DashboardHeroBanner({
     >
       <div className="p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <ModeSwitcherTabs
-            isLearningMode={isLearningMode}
-            onChangeMode={onChangeMode}
-          />
+          <ModeSwitcherTabs isLearningMode={isLearningMode} onChangeMode={onChangeMode} />
           <StatusBadges
             campusName={campusName}
             hasIdCard={hasIdCard}

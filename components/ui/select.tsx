@@ -5,13 +5,7 @@
  */
 
 import { Check, ChevronDown, Search } from "lucide-react";
-import {
-  useCallback,
-  useRef,
-  useState,
-  type ReactElement,
-  type RefObject,
-} from "react";
+import { useCallback, useRef, useState, type ReactElement, type RefObject } from "react";
 
 import { useDismissableLayer } from "@/hooks/use-dismissable-layer";
 

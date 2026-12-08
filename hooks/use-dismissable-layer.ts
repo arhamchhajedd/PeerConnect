@@ -17,10 +17,7 @@ export function useDismissableLayer(
     }
 
     function handleMouseDown(event: MouseEvent): void {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         onDismiss();
       }
     }

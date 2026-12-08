@@ -54,9 +54,7 @@ export function SkillPillCard({
               className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-surface px-3 py-1 text-xs font-extrabold text-ink"
             >
               <span>{skill.skill_name}</span>
-              <span className="text-muted-foreground">
-                · {skill.proficiency}
-              </span>
+              <span className="text-muted-foreground">· {skill.proficiency}</span>
               <button
                 type="button"
                 onClick={() => onRemove(skill.id)}

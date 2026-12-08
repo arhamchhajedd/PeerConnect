@@ -89,15 +89,10 @@ function buildPreviewData(input: {
   const last = input.personal.lastName.trim();
   const previewName = [first, last].filter(Boolean).join(" ") || "Your Name";
   const initials =
-    [first.charAt(0), last.charAt(0)].filter(Boolean).join("").toUpperCase() ||
-    "PC";
+    [first.charAt(0), last.charAt(0)].filter(Boolean).join("").toUpperCase() || "PC";
   const yearLabel =
-    YEAR_OPTIONS.find((opt) => opt.value === input.college.yearOfStudy)?.label ??
-    null;
-  const location = [
-    input.personal.city.trim(),
-    input.personal.stateRegion.trim(),
-  ]
+    YEAR_OPTIONS.find((opt) => opt.value === input.college.yearOfStudy)?.label ?? null;
+  const location = [input.personal.city.trim(), input.personal.stateRegion.trim()]
     .filter(Boolean)
     .join(", ");
 
@@ -228,12 +223,27 @@ export function useOnboardingWizard(
   });
 
   return {
-    step, setStep, personal, college, savedIdCardPath, selectedFileName,
-    idPreviewUrl, personalState, personalAction, isSavingPersonal,
-    collegeState, collegeAction, isSavingCollege, skillsManager,
-    isCompleting, completeError, preview,
-    updatePersonal: (field, value) => setPersonal((prev) => ({ ...prev, [field]: value })),
+    step,
+    setStep,
+    personal,
+    college,
+    savedIdCardPath,
+    selectedFileName,
+    idPreviewUrl,
+    personalState,
+    personalAction,
+    isSavingPersonal,
+    collegeState,
+    collegeAction,
+    isSavingCollege,
+    skillsManager,
+    isCompleting,
+    completeError,
+    preview,
+    updatePersonal: (field, value) =>
+      setPersonal((prev) => ({ ...prev, [field]: value })),
     updateCollege: (field, value) => setCollege((prev) => ({ ...prev, [field]: value })),
-    handleIdCardChange, handleCompleteOnboarding,
+    handleIdCardChange,
+    handleCompleteOnboarding,
   };
 }

@@ -106,9 +106,7 @@ export interface SkillInput {
 }
 
 export type OnboardingValidationResult<T> =
-  | { success: true; data: T }
-  | { success: false; fieldErrors: OnboardingFieldErrors };
+  { success: true; data: T } | { success: false; fieldErrors: OnboardingFieldErrors };
 
 export type IdCardFileValidationResult =
-  | { valid: true; extension?: SupportedImageExtension }
-  | { valid: false; error: string };
+  { valid: true; extension?: SupportedImageExtension } | { valid: false; error: string };

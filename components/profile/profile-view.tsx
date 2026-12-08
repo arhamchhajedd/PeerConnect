@@ -6,12 +6,7 @@
  */
 
 import { Pencil, Sparkles, Star } from "lucide-react";
-import {
-  useActionState,
-  useState,
-  useTransition,
-  type ReactElement,
-} from "react";
+import { useActionState, useState, useTransition, type ReactElement } from "react";
 
 import {
   updateBannerThemeAction,
@@ -20,6 +15,7 @@ import {
 } from "@/app/profile/actions";
 import { AvatarEditorModal } from "@/components/profile/avatar-editor-modal";
 import {
+  buildInitialFormValues,
   ProfileDetailsForm,
   type ProfileFormValues,
 } from "@/components/profile/profile-details-form";
@@ -41,29 +37,6 @@ import { getProfileInitials } from "@/lib/profile/identity";
 import type { Profile, ProfileReviewItem, UserSkill } from "@/types/database";
 
 const INITIAL_UPDATE_STATE: ProfileUpdateState = { status: "idle" };
-
-function str(value: string | null | undefined): string {
-  return value ?? "";
-}
-
-function buildInitialFormValues(profile: Profile): ProfileFormValues {
-  return {
-    firstName: str(profile.first_name),
-    lastName: str(profile.last_name),
-    gender: str(profile.gender),
-    dateOfBirth: str(profile.date_of_birth),
-    phone: str(profile.phone),
-    streetAddress: str(profile.street_address),
-    city: str(profile.city),
-    stateRegion: str(profile.state),
-    postalCode: str(profile.postal_code),
-    campusName: str(profile.campus_name),
-    department: str(profile.department),
-    yearOfStudy: profile.year_of_study ? String(profile.year_of_study) : "",
-    studentId: str(profile.student_id),
-    bio: str(profile.bio),
-  };
-}
 
 interface ProfileViewProps {
   profile: Profile;
@@ -104,9 +77,7 @@ function EditorTabStrip({
             type="button"
             onClick={() => onSelectTab(id)}
             className={`sticker-pill inline-flex h-10 items-center gap-2 px-4 text-xs font-extrabold cursor-pointer ${
-              activeTab === id
-                ? "bg-lavender text-ink"
-                : "bg-surface text-ink"
+              activeTab === id ? "bg-lavender text-ink" : "bg-surface text-ink"
             }`}
           >
             <Icon className="h-3.5 w-3.5 stroke-[2.5]" />
@@ -248,42 +219,66 @@ export function ProfileView({
   return (
     <div className="grid items-start gap-8 lg:grid-cols-12">
       <ProfilePreviewCard
-        displayName={displayName} handle={`@${profile.email.split("@")[0]}`}
-        initials={initials} avatarUrl={avatarUrl}
-        hasIdCard={Boolean(profile.id_card_photo_path)} yearLabel={yearLabel}
-        department={formValues.department} campusName={formValues.campusName}
-        bio={formValues.bio} bannerTheme={bannerTheme}
-        averageRating={averageRating} reviewsCount={reviewsCount}
-        teachSkills={skillsManager.teachSkills} learnSkills={skillsManager.learnSkills}
-        activeTab={activeTab} onSelectBanner={handleSelectBanner}
+        displayName={displayName}
+        handle={`@${profile.email.split("@")[0]}`}
+        initials={initials}
+        avatarUrl={avatarUrl}
+        hasIdCard={Boolean(profile.id_card_photo_path)}
+        yearLabel={yearLabel}
+        department={formValues.department}
+        campusName={formValues.campusName}
+        bio={formValues.bio}
+        bannerTheme={bannerTheme}
+        averageRating={averageRating}
+        reviewsCount={reviewsCount}
+        teachSkills={skillsManager.teachSkills}
+        learnSkills={skillsManager.learnSkills}
+        activeTab={activeTab}
+        onSelectBanner={handleSelectBanner}
         onShuffleBanner={() => handleSelectBanner(getRandomOtherBannerTheme(bannerTheme))}
-        onOpenAvatarModal={() => setIsAvatarModalOpen(true)} onSelectTab={setActiveTab}
+        onOpenAvatarModal={() => setIsAvatarModalOpen(true)}
+        onSelectTab={setActiveTab}
       />
 
       <div className="space-y-6 lg:col-span-7">
         <EditorTabStrip
-          activeTab={activeTab} skillsCount={skillsManager.skills.length}
-          reviewsCount={reviewsCount} onSelectTab={setActiveTab}
+          activeTab={activeTab}
+          skillsCount={skillsManager.skills.length}
+          reviewsCount={reviewsCount}
+          onSelectTab={setActiveTab}
         />
 
         {activeTab === "details" ? (
           <ProfileDetailsForm
-            values={formValues} state={updateState} isSaving={isSavingProfile}
+            values={formValues}
+            state={updateState}
+            isSaving={isSavingProfile}
             formAction={updateAction}
-            onChange={(field, value) => setFormValues((prev) => ({ ...prev, [field]: value }))}
+            onChange={(field, value) =>
+              setFormValues((prev) => ({ ...prev, [field]: value }))
+            }
           />
         ) : null}
 
-        {activeTab === "skills" ? <ProfileSkillsTab skillsManager={skillsManager} /> : null}
+        {activeTab === "skills" ? (
+          <ProfileSkillsTab skillsManager={skillsManager} />
+        ) : null}
 
         {activeTab === "reviews" ? (
-          <ProfileReviewsTab averageRating={averageRating} reviewsCount={reviewsCount} reviews={reviews} />
+          <ProfileReviewsTab
+            averageRating={averageRating}
+            reviewsCount={reviewsCount}
+            reviews={reviews}
+          />
         ) : null}
       </div>
 
       <AvatarEditorModal
-        isOpen={isAvatarModalOpen} currentAvatarUrl={avatarUrl} initials={initials}
-        avatarBgClass={preset.avatarBgClass} onClose={() => setIsAvatarModalOpen(false)}
+        isOpen={isAvatarModalOpen}
+        currentAvatarUrl={avatarUrl}
+        initials={initials}
+        avatarBgClass={preset.avatarBgClass}
+        onClose={() => setIsAvatarModalOpen(false)}
         onSaved={(nextUrl) => setAvatarUrl(nextUrl)}
       />
     </div>

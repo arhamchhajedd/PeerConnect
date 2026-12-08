@@ -26,9 +26,7 @@ function SignupSuccessNotice({ message }: { message?: string }): ReactElement {
       <h2 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
         Check your inbox
       </h2>
-      <p className="text-sm font-medium leading-relaxed text-ink/80">
-        {message}
-      </p>
+      <p className="text-sm font-medium leading-relaxed text-ink/80">{message}</p>
       <div className="pt-1">
         <Link
           href="/login"
@@ -92,10 +90,7 @@ function SignupFormFields({
  * Renders the account creation form and verification confirmation banner.
  */
 export function SignupForm(): ReactElement {
-  const [state, formAction, isPending] = useActionState(
-    signUpAction,
-    INITIAL_STATE
-  );
+  const [state, formAction, isPending] = useActionState(signUpAction, INITIAL_STATE);
 
   if (state.status === "success") {
     return <SignupSuccessNotice message={state.message} />;

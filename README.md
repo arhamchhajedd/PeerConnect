@@ -22,7 +22,7 @@ Every college student has academic and practical strengths alongside real gaps�
 
 ## 2. Chosen Vertical: Campus Environment
 
-**Vertical:** **Campus & Industries — Campus Environment** *(student utilities, academic assistance, career development)*
+**Vertical:** **Campus & Industries — Campus Environment** _(student utilities, academic assistance, career development)_
 
 PeerConnect directly improves campus ecosystems by turning a university's existing student body into a self-sustaining, zero-cost peer learning network covering academics, coding, languages, design, and career prep.
 
@@ -42,7 +42,7 @@ PeerConnect pairs students with complementary skills so they can trade knowledge
 
 ## 4. Key Features
 
-- **Reciprocal Skill Matching & Dual-Mode Dashboard:** Switch seamlessly between *Learning Mode* and *Teaching Mode* with smart-match sorting, keyword search, skill category pills, and infinite scroll pagination.
+- **Reciprocal Skill Matching & Dual-Mode Dashboard:** Switch seamlessly between _Learning Mode_ and _Teaching Mode_ with smart-match sorting, keyword search, skill category pills, and infinite scroll pagination.
 - **Same-Campus & All-Campus Discovery:** Filter peers strictly within your own campus or broaden discovery across all campuses.
 - **Gender Safety Preferences:** Students can choose who appears in their discovery feed (`Everyone`, `Female only`, or `Male only`), enforced server-side in Postgres RPCs.
 - **Daily Swap Limit & Structured Requests:** Database-enforced **5 swap requests/day cap** with strict multi-select skill picking (no arbitrary free-text injection) and an optional cover letter (≤600 chars).
@@ -68,6 +68,7 @@ flowchart LR
 ```
 
 ### Database Security: RLS & RPC-Only Writes (`0014_harden_swap_table_writes.sql`)
+
 - Every exposed table in `public` (`profiles`, `user_skills`, `swap_requests`, `swap_messages`, `swap_reviews`) enforces strict Row Level Security using `TO authenticated` and explicit `auth.uid()` ownership checks.
 - In migration `0014_harden_swap_table_writes.sql`, direct `INSERT`, `UPDATE`, and `DELETE` privileges on `swap_requests` and `swap_reviews` are **revoked** from `authenticated` and `anon`. All mutations must flow through validated Postgres RPCs (`create_swap_request`, `respond_to_swap_request`, `complete_swap_with_review`), preventing clients from bypassing the 5/day swap limit, spoofing swap states, or fabricating reviews.
 - Public student profiles are served exclusively via `get_student_public_profile`, which returns only non-PII fields and aggregated review ratings.
@@ -76,14 +77,14 @@ flowchart LR
 
 ## 6. Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js `16.5.1` (App Router, `proxy.ts`, Turbopack) |
-| UI & Language | React `19.3.1`, TypeScript `5` (`strict: true`) |
-| Styling & Icons | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `lucide-react` |
-| Backend & Auth | Supabase (`@supabase/supabase-js@2.120.0`, `@supabase/ssr@0.12.7`) |
-| Database | PostgreSQL with RLS, RPC functions, triggers, and Realtime |
-| Storage | Supabase Storage (`avatars` public bucket, `student-id-cards` private bucket) |
+| Layer             | Technology                                                                       |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Framework         | Next.js `16.5.1` (App Router, `proxy.ts`, Turbopack)                             |
+| UI & Language     | React `19.3.1`, TypeScript `5` (`strict: true`)                                  |
+| Styling & Icons   | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`), `lucide-react`                  |
+| Backend & Auth    | Supabase (`@supabase/supabase-js@2.120.0`, `@supabase/ssr@0.12.7`)               |
+| Database          | PostgreSQL with RLS, RPC functions, triggers, and Realtime                       |
+| Storage           | Supabase Storage (`avatars` public bucket, `student-id-cards` private bucket)    |
 | Testing & Linting | Node.js built-in test runner (`node --test`), ESLint `10` (`eslint-config-next`) |
 
 ---
@@ -119,10 +120,12 @@ peerconnect/
 ## 8. Getting Started
 
 ### Prerequisites
+
 - **Node.js `22+`** (project developed and tested on Node `22`/`24`) and `npm`
 - A free [Supabase](https://supabase.com/) project
 
 ### Setup Steps
+
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/arhamchhajedd/PeerConnect.git
@@ -165,12 +168,12 @@ peerconnect/
 
 ## 9. Environment Variables
 
-| Name | Required | Description | Example |
-| --- | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Base URL of your Supabase project | `https://your-project-ref.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Public Supabase publishable (`sb_publishable_...`) or anon key | `sb_publishable_your_key_here` |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical public URL for metadata, sitemap, OG tags, and auth callbacks | `http://localhost:3000` |
-| `ALLOWED_CAMPUS_DOMAINS` | Optional | Server-only comma-separated list of allowed student email domains (empty allows any valid email) | `university.edu,college.ac.in` |
+| Name                                   | Required    | Description                                                                                      | Example                                |
+| -------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Yes         | Base URL of your Supabase project                                                                | `https://your-project-ref.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes         | Public Supabase publishable (`sb_publishable_...`) or anon key                                   | `sb_publishable_your_key_here`         |
+| `NEXT_PUBLIC_SITE_URL`                 | Recommended | Canonical public URL for metadata, sitemap, OG tags, and auth callbacks                          | `http://localhost:3000`                |
+| `ALLOWED_CAMPUS_DOMAINS`               | Optional    | Server-only comma-separated list of allowed student email domains (empty allows any valid email) | `university.edu,college.ac.in`         |
 
 ---
 
@@ -223,7 +226,7 @@ TEST_BASE_URL=http://localhost:3105 npm run test:integration
 
 ## 14. Limitations & Future Scope
 
-- **AI / Semantic Match Scoring:** Compute weighted reciprocal match percentages (e.g., *"94% Mutual Match"*) using skill embeddings and study availability.
+- **AI / Semantic Match Scoring:** Compute weighted reciprocal match percentages (e.g., _"94% Mutual Match"_) using skill embeddings and study availability.
 - **Built-in Session Scheduling:** Calendar slot picker and `.ics` invites directly inside accepted swap chat windows.
 - **Campus Leaderboard & Verified Skill Hours:** Track completed swap sessions and recognize top campus mentors.
 - **Application-Level Rate Limiting (`SEC-03`):** Add distributed rate limiting (e.g., Upstash Ratelimit) on auth actions, `/api/peers`, and messaging endpoints.
@@ -235,6 +238,7 @@ TEST_BASE_URL=http://localhost:3105 npm run test:integration
 ## 15. Documentation Index
 
 ### Root Documents
+
 - [SECURITY.md](./SECURITY.md) — Security policy, vulnerability reporting, RLS/RPC controls, and HTTP headers
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — Local setup, engineering standards, migration rules, and PR verification gate
 - [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) — Campus & open-source community standards and technical enforcement
@@ -245,6 +249,7 @@ TEST_BASE_URL=http://localhost:3105 npm run test:integration
 - [LICENSE](./LICENSE) — MIT License
 
 ### Deep-Dive Guides (`/docs`)
+
 - [docs/PROBLEM_STATEMENT.md](./docs/PROBLEM_STATEMENT.md) — Campus vertical problem analysis, personas, and impact goals
 - [docs/USER_GUIDE.md](./docs/USER_GUIDE.md) — Step-by-step student handbook for onboarding, discovery, swaps, chat, and reviews
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System architecture, Mermaid diagrams, route map, and ER diagram
@@ -266,6 +271,7 @@ TEST_BASE_URL=http://localhost:3105 npm run test:integration
 - [docs/auth-and-profiles.md](./docs/auth-and-profiles.md) — Auth & profile onboarding architecture notes
 
 ### GitHub Templates & CI (`.github/`)
+
 - [.github/workflows/ci.yml](./.github/workflows/ci.yml) — Automated CI workflow (`lint`, `tsc`, `test`, `build`)
 - [.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) — PR verification checklist
 - [.github/ISSUE_TEMPLATE/bug_report.md](./.github/ISSUE_TEMPLATE/bug_report.md) & [.github/ISSUE_TEMPLATE/feature_request.md](./.github/ISSUE_TEMPLATE/feature_request.md) — Issue templates

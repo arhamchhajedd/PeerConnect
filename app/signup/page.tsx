@@ -33,8 +33,8 @@ export default function SignupPage(): ReactElement {
               Create your account
             </h1>
             <p className="mt-1 text-sm font-semibold text-white/90">
-              Start with your email &amp; password — we&apos;ll set up your campus
-              profile next.
+              Start with your email &amp; password — we&apos;ll set up your campus profile
+              next.
             </p>
           </div>
 

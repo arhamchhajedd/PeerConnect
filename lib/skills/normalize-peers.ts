@@ -31,9 +31,8 @@ interface LegacyFlatPeerRow {
 
 function extractIncomingSkills(row: LegacyFlatPeerRow): CampusPeerSkillTag[] {
   if (Array.isArray(row.skills)) {
-    return row.skills.filter(
-      (skill): skill is CampusPeerSkillTag =>
-        Boolean(skill?.id && skill?.skill_name)
+    return row.skills.filter((skill): skill is CampusPeerSkillTag =>
+      Boolean(skill?.id && skill?.skill_name)
     );
   }
 

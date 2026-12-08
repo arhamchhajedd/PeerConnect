@@ -141,9 +141,7 @@ export function PublicSkillColumn({
         <Icon
           className={`h-3.5 w-3.5 stroke-[2.5] ${isTeach ? "text-teal" : "text-coral"}`}
         />
-        {isTeach
-          ? `Can teach (${skills.length})`
-          : `Wants to learn (${skills.length})`}
+        {isTeach ? `Can teach (${skills.length})` : `Wants to learn (${skills.length})`}
       </h2>
       {skills.length === 0 ? (
         <p className="mt-2.5 text-xs text-muted-foreground">

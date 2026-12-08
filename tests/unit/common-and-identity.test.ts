@@ -14,10 +14,7 @@ import {
   getInitialsFromName,
   getProfileInitials,
 } from "../../lib/profile/identity.ts";
-import {
-  inferSkillCategory,
-  isValidSkillCategory,
-} from "../../lib/skills/categories.ts";
+import { inferSkillCategory, isValidSkillCategory } from "../../lib/skills/categories.ts";
 import {
   cleanMultiline,
   cleanSingleLine,
@@ -52,10 +49,7 @@ describe("shared validation & identity utilities", () => {
     assert.equal(getInitialsFromName("Aarav Sharma"), "AS");
     assert.equal(getInitialsFromName("Aarav"), "AA");
     assert.equal(getInitialsFromName("   "), "PC");
-    assert.equal(
-      getProfileInitials({ first_name: "Meera", last_name: "Patel" }),
-      "MP"
-    );
+    assert.equal(getProfileInitials({ first_name: "Meera", last_name: "Patel" }), "MP");
     assert.equal(getProfileInitials(null, "Riya"), "RI");
     assert.equal(getCampusName("MIT"), "MIT");
     assert.equal(getCampusName(null), "Your Campus");
@@ -78,10 +72,10 @@ describe("shared validation & identity utilities", () => {
       width: 240,
       height: 240,
     });
-    assert.deepEqual(
-      computeDisplayedDimensions({ width: 480, height: 240 }, 1),
-      { width: 480, height: 240 }
-    );
+    assert.deepEqual(computeDisplayedDimensions({ width: 480, height: 240 }, 1), {
+      width: 480,
+      height: 240,
+    });
     assert.equal(clampAvatarZoom(0.2), 1);
     assert.equal(clampAvatarZoom(5), 3);
     assert.equal(clampAvatarZoom(1.556), 1.56);

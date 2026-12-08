@@ -4,11 +4,7 @@
 
 import type { SwapFieldErrors } from "@/lib/validation/swaps";
 import type { ServerSupabaseClient } from "@/services/auth-context";
-import type {
-  SwapMessage,
-  SwapRequestWithPeer,
-  SwapStatus,
-} from "@/types/database";
+import type { SwapMessage, SwapRequestWithPeer, SwapStatus } from "@/types/database";
 
 export const SWAP_MESSAGE_LIMITS = {
   minLength: 1,
@@ -33,9 +29,7 @@ export interface SkillIntegrityFailure {
 export function normalizeSkillSelection(skills: readonly string[] | undefined): string[] {
   return Array.from(
     new Set(
-      (skills ?? [])
-        .map((skill) => skill.trim())
-        .filter((skill) => skill.length > 0)
+      (skills ?? []).map((skill) => skill.trim()).filter((skill) => skill.length > 0)
     )
   );
 }
@@ -98,8 +92,7 @@ export async function verifySwapSkillIntegrity(
     return {
       message: "Select only listed skills for this swap.",
       fieldErrors: {
-        requestedSkill:
-          "Choose from the peer's listed skills or your learning goals.",
+        requestedSkill: "Choose from the peer's listed skills or your learning goals.",
       },
     };
   }

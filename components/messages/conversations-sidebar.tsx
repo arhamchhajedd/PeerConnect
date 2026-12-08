@@ -59,9 +59,7 @@ function ConversationRow({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-sm font-extrabold text-ink">
-              {conv.peer_name}
-            </p>
+            <p className="truncate text-sm font-extrabold text-ink">{conv.peer_name}</p>
             <span
               className={`shrink-0 rounded-full border border-ink px-2 py-0.2 text-[9px] font-extrabold uppercase ${
                 conv.status === "accepted"
@@ -103,9 +101,7 @@ export function ConversationsSidebar({
     >
       <div className="space-y-3 border-b-2 border-ink bg-cream px-4 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-extrabold tracking-[-0.02em] text-ink">
-            Messages
-          </h1>
+          <h1 className="text-lg font-extrabold tracking-[-0.02em] text-ink">Messages</h1>
           <span className="rounded-full border-2 border-ink bg-surface px-2.5 py-0.5 font-mono text-xs font-extrabold text-ink">
             {totalCount}
           </span>

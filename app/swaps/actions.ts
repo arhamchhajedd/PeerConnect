@@ -196,10 +196,7 @@ function mapReviewRpcError(rawMessage: string): string {
   if (rawMessage.includes("ALREADY_REVIEWED")) {
     return "You have already submitted a review for this swap.";
   }
-  if (
-    rawMessage.includes("PGRST202") ||
-    rawMessage.includes("does not exist")
-  ) {
+  if (rawMessage.includes("PGRST202") || rawMessage.includes("does not exist")) {
     return "Run migration 0013_swap_reviews_and_ratings.sql in Supabase SQL Editor first.";
   }
   return mapSwapRpcError(rawMessage);

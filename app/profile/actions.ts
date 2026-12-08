@@ -97,13 +97,22 @@ export async function updateProfileAction(
   const { error } = await supabase
     .from("profiles")
     .update({
-      first_name: p.firstName, last_name: p.lastName,
+      first_name: p.firstName,
+      last_name: p.lastName,
       full_name: `${p.firstName} ${p.lastName}`.trim(),
-      gender: p.gender, date_of_birth: p.dateOfBirth, phone: p.phone,
-      street_address: p.streetAddress, city: p.city, state: p.state,
-      postal_code: p.postalCode, address: p.formattedAddress,
-      campus_name: c.campusName, department: c.department,
-      year_of_study: c.yearOfStudy, student_id: c.studentId, bio: c.bio,
+      gender: p.gender,
+      date_of_birth: p.dateOfBirth,
+      phone: p.phone,
+      street_address: p.streetAddress,
+      city: p.city,
+      state: p.state,
+      postal_code: p.postalCode,
+      address: p.formattedAddress,
+      campus_name: c.campusName,
+      department: c.department,
+      year_of_study: c.yearOfStudy,
+      student_id: c.studentId,
+      bio: c.bio,
     })
     .eq("id", user.id);
 

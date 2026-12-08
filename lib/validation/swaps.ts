@@ -12,8 +12,7 @@ const HOURS_PER_DAY = 24;
 const MINUTES_PER_HOUR = 60;
 const SECONDS_PER_MINUTE = 60;
 const MS_PER_SECOND = 1000;
-const MS_PER_DAY =
-  HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINUTE * MS_PER_SECOND;
+const MS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINUTE * MS_PER_SECOND;
 
 export const SWAP_LIMITS = {
   daily: 5,
@@ -44,8 +43,7 @@ const KNOWN_RPC_ERROR_MESSAGES: Record<string, string> = {
     "You already have 5 pending outgoing requests. Cancel one or wait for a response.",
   ACTIVE_LIMIT_REACHED:
     "You already have 5 active swaps. Complete one before starting a new swap.",
-  PAIR_EXISTS:
-    "You already have a pending or active swap with this student.",
+  PAIR_EXISTS: "You already have a pending or active swap with this student.",
   COOLDOWN_ACTIVE:
     "This student declined a recent request. Please wait 24 hours before requesting again.",
   INVALID_RECIPIENT: "You cannot send a swap request to yourself.",
@@ -70,8 +68,7 @@ export function validateSwapRequestInput(raw: {
   coverLetter: unknown;
 }): SwapValidationResult {
   const fieldErrors: SwapFieldErrors = {};
-  const recipientId =
-    typeof raw.recipientId === "string" ? raw.recipientId.trim() : "";
+  const recipientId = typeof raw.recipientId === "string" ? raw.recipientId.trim() : "";
   const offeredSkill = cleanSingleLine(raw.offeredSkill);
   const requestedSkill = cleanSingleLine(raw.requestedSkill);
   const coverLetter = cleanMultiline(raw.coverLetter);
@@ -128,10 +125,7 @@ export function mapSwapRpcError(rawMessage: string | undefined): string {
     }
   }
 
-  if (
-    rawMessage.includes("PGRST202") ||
-    rawMessage.includes("does not exist")
-  ) {
+  if (rawMessage.includes("PGRST202") || rawMessage.includes("does not exist")) {
     return "Run migration 0010_swap_requests_and_limits.sql in Supabase SQL Editor first.";
   }
 

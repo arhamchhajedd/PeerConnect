@@ -19,11 +19,11 @@ This roadmap outlines the evolution of **PeerConnect** from the **v0.1.0 Hackath
 
 ## 2. Phase 1 — Smarter Matching & Study Coordination (v0.2.0)
 
-*Goal: Increase swap completion rate and make matching feel effortless.*
+_Goal: Increase swap completion rate and make matching feel effortless._
 
 - **Weighted Reciprocal Match Score (`"94% Mutual Match"`):**
   - Rank peers by two-way skill overlap (you teach what they want AND they teach what you want), same-campus boost, and peer review rating.
-  - Display highlighted *"Mutual match"* badges on discovery cards.
+  - Display highlighted _"Mutual match"_ badges on discovery cards.
 - **Built-In Session Scheduler & `.ics` Calendar Invites:**
   - Let accepted swap partners propose study slots (date, time, online link or campus library location) directly inside `/messages`.
   - Generate one-click `.ics` downloads and Google Calendar links.
@@ -36,7 +36,7 @@ This roadmap outlines the evolution of **PeerConnect** from the **v0.1.0 Hackath
 
 ## 3. Phase 2 — Trust, Moderation & Engineering Scale (v0.3.0)
 
-*Goal: Harden PeerConnect for thousands of concurrent students across multiple colleges.*
+_Goal: Harden PeerConnect for thousands of concurrent students across multiple colleges._
 
 - **Application-Level Rate Limiting (`SEC-03`):**
   - Add distributed IP + user rate limiting (Upstash Ratelimit or Supabase Edge) on login/signup, `/api/peers`, and `sendSwapMessageAction`.
@@ -52,10 +52,10 @@ This roadmap outlines the evolution of **PeerConnect** from the **v0.1.0 Hackath
 
 ## 4. Phase 3 — Campus Ecosystem & Institutional Adoption (v1.0.0)
 
-*Goal: Partner directly with colleges, student clubs, and placement cells.*
+_Goal: Partner directly with colleges, student clubs, and placement cells._
 
 - **Campus Leaderboard & Verified Skill Hours:**
-  - Track completed swap sessions and award verified campus mentor badges (e.g., *"Top Python Mentor — 10 Swaps Completed"*) exportable to resumes/LinkedIn.
+  - Track completed swap sessions and award verified campus mentor badges (e.g., _"Top Python Mentor — 10 Swaps Completed"_) exportable to resumes/LinkedIn.
 - **Institutional Admin ID Verification Portal:**
   - Role-based campus admin view to review private student ID cards and grant a **Verified Campus Student** checkmark.
 - **Group Study Circles (1-to-Many Micro-Workshops):**

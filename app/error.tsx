@@ -30,10 +30,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps): ReactElemen
     >
       <div className="sticker-card w-full max-w-lg bg-surface p-8 text-center sm:p-10">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] border-2 border-ink bg-coral shadow-[4px_4px_0_#141414]">
-          <AlertTriangle
-            className="h-8 w-8 stroke-[2.5] text-ink"
-            aria-hidden="true"
-          />
+          <AlertTriangle className="h-8 w-8 stroke-[2.5] text-ink" aria-hidden="true" />
         </div>
 
         <p className="mt-6 inline-flex rounded-full border-2 border-ink bg-cream px-3.5 py-1 font-mono text-xs font-extrabold uppercase tracking-[0.08em] text-ink shadow-[2px_2px_0_#141414]">
@@ -45,8 +42,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps): ReactElemen
         </h1>
 
         <p className="mt-3 text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">
-          Your data is safe. Try reloading this section or head back to the home
-          page.
+          Your data is safe. Try reloading this section or head back to the home page.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

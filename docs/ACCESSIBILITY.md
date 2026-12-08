@@ -17,16 +17,16 @@ PeerConnect is designed to meet **WCAG 2.1 Level AA** accessibility standards ac
 
 All core color pairings in `app/globals.css` and UI components have been audited for WCAG AA contrast (`≥ 4.5:1` for normal text, `≥ 3.0:1` for large bold text):
 
-| Foreground | Background | Hex Pairing | Contrast Ratio | WCAG Status |
-| --- | --- | --- | --- | --- |
-| `--ink` | `--background` | `#141414` on `#fbf6f2` | **16.9 : 1** | AAA |
-| `--ink` | `--surface` | `#141414` on `#ffffff` | **18.4 : 1** | AAA |
-| `--muted-foreground` | `--surface` | `#5b564f` on `#ffffff` | **7.3 : 1** | AAA |
-| `--ink` | `--lavender` | `#141414` on `#a78bfa` | **6.77 : 1** | AA / AAA large |
-| `--ink` | `--coral` | `#141414` on `#f26a7a` | **5.88 : 1** | AA |
-| `#ffffff` | `--lavender-deep` | `#ffffff` on `#6d28d9` | **7.61 : 1** | AAA |
-| `#ffffff` | `--charcoal` | `#ffffff` on `#1e1e1e` | **16.7 : 1** | AAA |
-| `--ink` | `--cream` | `#141414` on `#fff8d6` | **17.4 : 1** | AAA |
+| Foreground           | Background        | Hex Pairing            | Contrast Ratio | WCAG Status    |
+| -------------------- | ----------------- | ---------------------- | -------------- | -------------- |
+| `--ink`              | `--background`    | `#141414` on `#fbf6f2` | **16.9 : 1**   | AAA            |
+| `--ink`              | `--surface`       | `#141414` on `#ffffff` | **18.4 : 1**   | AAA            |
+| `--muted-foreground` | `--surface`       | `#5b564f` on `#ffffff` | **7.3 : 1**    | AAA            |
+| `--ink`              | `--lavender`      | `#141414` on `#a78bfa` | **6.77 : 1**   | AA / AAA large |
+| `--ink`              | `--coral`         | `#141414` on `#f26a7a` | **5.88 : 1**   | AA             |
+| `#ffffff`            | `--lavender-deep` | `#ffffff` on `#6d28d9` | **7.61 : 1**   | AAA            |
+| `#ffffff`            | `--charcoal`      | `#ffffff` on `#1e1e1e` | **16.7 : 1**   | AAA            |
+| `--ink`              | `--cream`         | `#141414` on `#fff8d6` | **17.4 : 1**   | AAA            |
 
 > **Audit Fix Applied (`A11Y-01`):** Previously, white text on `--lavender` (`2.72:1`), white text on `--coral` (`3.13:1`), and white text on `--lavender-deep` (`#8b5cf6`, `4.32:1`) fell below WCAG AA. All instances were updated to `text-ink` on lavender/coral and `--lavender-deep` was darkened to `#6d28d9` (`7.61:1`).
 

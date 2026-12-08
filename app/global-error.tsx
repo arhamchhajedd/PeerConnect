@@ -83,10 +83,7 @@ const BUTTON_STYLE: CSSProperties = {
 /**
  * Renders the last-resort full-document error recovery view.
  */
-export default function GlobalError({
-  error,
-  reset,
-}: GlobalErrorProps): ReactElement {
+export default function GlobalError({ error, reset }: GlobalErrorProps): ReactElement {
   useEffect(() => {
     logError("app/global-error", error.digest ?? "unexpected_error");
   }, [error]);

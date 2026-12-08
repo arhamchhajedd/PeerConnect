@@ -33,10 +33,7 @@ export interface SafetyPreferencesMenuProps {
   prefError: string | null;
   isUpdatingPref: boolean;
   onClearPrefError: () => void;
-  onSelectPreferredGender: (
-    nextPref: PreferredPeerGender,
-    onDone: () => void
-  ) => void;
+  onSelectPreferredGender: (nextPref: PreferredPeerGender, onDone: () => void) => void;
 }
 
 function PreferenceOptionList({
@@ -79,13 +76,9 @@ function PreferenceOptionList({
           >
             <div>
               <p className="text-xs font-extrabold">{option.label}</p>
-              <p className="text-[11px] font-medium opacity-75">
-                {option.description}
-              </p>
+              <p className="text-[11px] font-medium opacity-75">{option.description}</p>
             </div>
-            {isActive ? (
-              <Check className="h-4 w-4 shrink-0 stroke-[2.5]" />
-            ) : null}
+            {isActive ? <Check className="h-4 w-4 shrink-0 stroke-[2.5]" /> : null}
           </button>
         );
       })}

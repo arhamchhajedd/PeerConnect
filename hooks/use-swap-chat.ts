@@ -104,17 +104,13 @@ export function useSwapChat({
 }: UseSwapChatOptions): SwapChatController {
   const [conversations, setConversations] =
     useState<SwapRequestWithPeer[]>(initialConversations);
-  const [selectedId, setSelectedId] = useState<string | null>(
-    initialSelectedSwapId
-  );
+  const [selectedId, setSelectedId] = useState<string | null>(initialSelectedSwapId);
   const [mobileShowThread, setMobileShowThread] = useState<boolean>(
     Boolean(initialSelectedSwapId)
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [messagesBySwap, setMessagesBySwap] = useState<
-    Record<string, SwapMessage[]>
-  >(() =>
-    initialSelectedSwapId ? { [initialSelectedSwapId]: initialMessages } : {}
+  const [messagesBySwap, setMessagesBySwap] = useState<Record<string, SwapMessage[]>>(
+    () => (initialSelectedSwapId ? { [initialSelectedSwapId]: initialMessages } : {})
   );
   const [loadingSwapId, setLoadingSwapId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -186,9 +182,7 @@ export function useSwapChat({
         [swapId]: data.messages ?? [],
       }));
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not load conversation."
-      );
+      setError(err instanceof Error ? err.message : "Could not load conversation.");
     } finally {
       setLoadingSwapId((prev) => (prev === swapId ? null : prev));
     }
@@ -216,9 +210,7 @@ export function useSwapChat({
       setDraft("");
       const sent = result.data;
       if (sent) {
-        setMessagesBySwap((prev) =>
-          appendMessageIfUnique(prev, targetId, sent)
-        );
+        setMessagesBySwap((prev) => appendMessageIfUnique(prev, targetId, sent));
       }
     });
   }
@@ -226,9 +218,7 @@ export function useSwapChat({
   function markSwapCompletedAndReviewed(swapId: string): void {
     setConversations((prev) =>
       prev.map((conv) =>
-        conv.id === swapId
-          ? { ...conv, status: "completed", has_reviewed: true }
-          : conv
+        conv.id === swapId ? { ...conv, status: "completed", has_reviewed: true } : conv
       )
     );
   }

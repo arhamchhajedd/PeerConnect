@@ -77,8 +77,7 @@ export default async function ProfilePage(): Promise<ReactElement> {
     user.id
   );
   const publicMeta = ((publicRows ?? []) as StudentPublicProfile[])[0] ?? null;
-  const { averageRating, reviewsCount, reviews } =
-    parseReviewSummary(publicMeta);
+  const { averageRating, reviewsCount, reviews } = parseReviewSummary(publicMeta);
 
   const displayName = getDisplayName(profile);
   const initialBanner: BannerThemeId = isValidBannerTheme(profile.banner_theme)

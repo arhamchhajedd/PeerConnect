@@ -8,10 +8,7 @@
 import { ArrowLeftRight, Lock, MessageCircle, Send } from "lucide-react";
 import type { ReactElement, RefObject } from "react";
 
-import {
-  MessageListBody,
-  ThreadHeader,
-} from "@/components/messages/thread-parts";
+import { MessageListBody, ThreadHeader } from "@/components/messages/thread-parts";
 import { Button } from "@/components/ui/button";
 import type { SwapMessage, SwapRequestWithPeer } from "@/types/database";
 
@@ -141,11 +138,7 @@ export function ChatThreadPane({
 
   return (
     <section aria-label="Conversation window" className={paneClass}>
-      <ThreadHeader
-        swap={selectedSwap}
-        onBack={onBack}
-        onOpenReview={onOpenReview}
-      />
+      <ThreadHeader swap={selectedSwap} onBack={onBack} onOpenReview={onOpenReview} />
 
       <div className="flex flex-wrap items-center gap-2 border-b-2 border-ink/10 bg-background px-4 py-2 text-xs font-bold text-ink sm:px-6">
         <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 stroke-[2.5] text-muted-foreground" />
@@ -153,8 +146,7 @@ export function ChatThreadPane({
           {isRequester ? "You teach" : "They teach"}: {selectedSwap.offered_skill}
         </span>
         <span className="rounded-full border border-ink bg-peach px-2.5 py-0.5">
-          {isRequester ? "You learn" : "They learn"}:{" "}
-          {selectedSwap.requested_skill}
+          {isRequester ? "You learn" : "They learn"}: {selectedSwap.requested_skill}
         </span>
       </div>
 

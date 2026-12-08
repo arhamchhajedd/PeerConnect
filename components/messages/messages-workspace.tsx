@@ -32,8 +32,8 @@ function EmptyMessagesState(): ReactElement {
         No conversations yet
       </h1>
       <p className="mt-2 max-w-md text-sm font-medium text-muted-foreground">
-        Messaging unlocks automatically once a skill swap request is accepted.
-        Accept an incoming request or propose a swap on your dashboard.
+        Messaging unlocks automatically once a skill swap request is accepted. Accept an
+        incoming request or propose a swap on your dashboard.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link
@@ -69,9 +69,7 @@ export function MessagesWorkspace({
     initialMessages,
     initialError,
   });
-  const [reviewSwap, setReviewSwap] = useState<SwapRequestWithPeer | null>(
-    null
-  );
+  const [reviewSwap, setReviewSwap] = useState<SwapRequestWithPeer | null>(null);
 
   if (chat.conversations.length === 0) {
     return <EmptyMessagesState />;

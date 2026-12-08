@@ -8,11 +8,7 @@ import { BadgeCheck, Camera, Shuffle, Star } from "lucide-react";
 import Image from "next/image";
 import type { ReactElement } from "react";
 
-import {
-  BANNER_PRESETS,
-  BANNER_THEMES,
-  type BannerThemeId,
-} from "@/lib/profile/banners";
+import { BANNER_PRESETS, BANNER_THEMES, type BannerThemeId } from "@/lib/profile/banners";
 import type { UserSkill } from "@/types/database";
 
 const AVATAR_IMAGE_SIZE = 112;

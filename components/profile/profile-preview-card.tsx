@@ -46,9 +46,8 @@ export interface ProfilePreviewCardProps {
 export function ProfilePreviewCard(props: ProfilePreviewCardProps): ReactElement {
   const preset = BANNER_PRESETS[props.bannerTheme];
   const academicHeadline =
-    [props.department.trim(), props.campusName.trim()]
-      .filter(Boolean)
-      .join(" — ") || "Campus Student";
+    [props.department.trim(), props.campusName.trim()].filter(Boolean).join(" — ") ||
+    "Campus Student";
 
   return (
     <div className="lg:sticky lg:top-24 lg:col-span-5">

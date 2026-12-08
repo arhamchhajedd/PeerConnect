@@ -22,8 +22,8 @@ export default function NotFound(): ReactElement {
         </h1>
 
         <p className="mt-3 text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">
-          The link you followed may be outdated or the student profile is no
-          longer available. Head back home or jump straight into your dashboard.
+          The link you followed may be outdated or the student profile is no longer
+          available. Head back home or jump straight into your dashboard.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

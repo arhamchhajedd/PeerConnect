@@ -224,7 +224,11 @@ export function DashboardHeader({
         </Link>
 
         <nav aria-label="App navigation" className="hidden items-center gap-2 md:flex">
-          <NavLinks activeTab={activeTab} incomingSwapsCount={incomingSwapsCount} isMobile={false} />
+          <NavLinks
+            activeTab={activeTab}
+            incomingSwapsCount={incomingSwapsCount}
+            isMobile={false}
+          />
         </nav>
 
         <div ref={menuRef} className="relative shrink-0">
@@ -237,7 +241,12 @@ export function DashboardHeader({
             onToggle={() => setIsMenuOpen((prev) => !prev)}
           />
           {isMenuOpen ? (
-            <AccountMenu displayName={displayName} campusName={campusName} activeTab={activeTab} onClose={closeMenu} />
+            <AccountMenu
+              displayName={displayName}
+              campusName={campusName}
+              activeTab={activeTab}
+              onClose={closeMenu}
+            />
           ) : null}
         </div>
       </div>
@@ -246,7 +255,11 @@ export function DashboardHeader({
         aria-label="Mobile navigation"
         className="grid grid-cols-3 gap-1.5 border-t-2 border-ink/10 bg-surface px-3 py-2 md:hidden"
       >
-        <NavLinks activeTab={activeTab} incomingSwapsCount={incomingSwapsCount} isMobile />
+        <NavLinks
+          activeTab={activeTab}
+          incomingSwapsCount={incomingSwapsCount}
+          isMobile
+        />
       </nav>
     </header>
   );

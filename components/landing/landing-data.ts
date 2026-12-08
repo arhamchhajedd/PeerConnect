@@ -98,9 +98,7 @@ export const FAQ_ITEMS = [
 /**
  * Builds Schema.org `WebApplication` and `FAQPage` JSON-LD structured data.
  */
-export function buildLandingStructuredData(
-  siteUrl: string
-): Record<string, unknown> {
+export function buildLandingStructuredData(siteUrl: string): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@graph": [

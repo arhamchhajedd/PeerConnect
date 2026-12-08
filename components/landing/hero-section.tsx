@@ -103,10 +103,9 @@ function HeroCopyColumn(): ReactElement {
       </h1>
 
       <p className="max-w-xl text-base font-medium leading-relaxed text-muted-foreground sm:text-lg">
-        Every student is strong in some subjects and stuck in others.
-        PeerConnect matches you with complementary peers on your own campus so
-        you can swap skills directly—with accepted-only real-time chat and
-        5-star peer reviews.
+        Every student is strong in some subjects and stuck in others. PeerConnect matches
+        you with complementary peers on your own campus so you can swap skills
+        directly—with accepted-only real-time chat and 5-star peer reviews.
       </p>
 
       <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
@@ -169,8 +168,12 @@ function HeroExampleSwapCard(): ReactElement {
 
           <div className="relative mt-4 space-y-2.5">
             <ExampleStudentRow
-              letter="A" avatarBgClass="bg-coral" name="Student A"
-              meta="CS · Yr 3" teaches="English" learns="Maths"
+              letter="A"
+              avatarBgClass="bg-coral"
+              name="Student A"
+              meta="CS · Yr 3"
+              teaches="English"
+              learns="Maths"
             />
             <div className="flex justify-center">
               <span
@@ -181,8 +184,12 @@ function HeroExampleSwapCard(): ReactElement {
               </span>
             </div>
             <ExampleStudentRow
-              letter="B" avatarBgClass="bg-mustard" name="Student B"
-              meta="Design · Yr 2" teaches="Maths" learns="English"
+              letter="B"
+              avatarBgClass="bg-mustard"
+              name="Student B"
+              meta="Design · Yr 2"
+              teaches="Maths"
+              learns="English"
             />
           </div>
 

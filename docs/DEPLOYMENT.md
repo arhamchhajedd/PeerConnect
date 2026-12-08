@@ -34,12 +34,12 @@ This guide covers deploying **PeerConnect** to production using **Vercel** (Next
    - Node.js Version: `22.x`
 3. Add the following **Environment Variables** in Vercel Project Settings:
 
-| Variable | Value | Scope |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://<your-project-ref>.supabase.co` | Production, Preview |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...` | Production, Preview |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-vercel-domain>.vercel.app` | Production |
-| `ALLOWED_CAMPUS_DOMAINS` | *(optional — leave empty for open hackathon demo, or set e.g. `university.edu`)* | Production |
+| Variable                               | Value                                                                            | Scope               |
+| -------------------------------------- | -------------------------------------------------------------------------------- | ------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | `https://<your-project-ref>.supabase.co`                                         | Production, Preview |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...`                                                             | Production, Preview |
+| `NEXT_PUBLIC_SITE_URL`                 | `https://<your-vercel-domain>.vercel.app`                                        | Production          |
+| `ALLOWED_CAMPUS_DOMAINS`               | _(optional — leave empty for open hackathon demo, or set e.g. `university.edu`)_ | Production          |
 
 > **Never** add a `SUPABASE_SERVICE_ROLE_KEY` or secret key to `NEXT_PUBLIC_*` variables.
 

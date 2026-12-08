@@ -8,10 +8,11 @@ import { ArrowRight, UserRound } from "lucide-react";
 import type { ReactElement } from "react";
 
 import type { OnboardingActionState } from "@/app/onboarding/actions";
+import { GenderPillGroup } from "@/components/profile/gender-pill-group";
 import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input";
 import { StickerSelect } from "@/components/ui/select";
-import { GENDER_OPTIONS, STATE_OPTIONS } from "@/lib/profile/constants";
+import { STATE_OPTIONS } from "@/lib/profile/constants";
 
 export interface PersonalStepValues {
   firstName: string;
@@ -34,51 +35,6 @@ export interface PersonalDetailsStepProps {
     field: K,
     value: PersonalStepValues[K]
   ) => void;
-}
-
-function GenderSelector({
-  value,
-  disabled,
-  error,
-  onSelect,
-}: {
-  value: string;
-  disabled: boolean;
-  error?: string;
-  onSelect: (gender: string) => void;
-}): ReactElement {
-  return (
-    <fieldset className="space-y-2">
-      <legend className="text-xs font-bold uppercase tracking-[0.06em] text-ink">
-        Gender
-      </legend>
-      <input type="hidden" name="gender" value={value} />
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {GENDER_OPTIONS.map((option) => {
-          const isSelected = value === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={isSelected}
-              disabled={disabled}
-              onClick={() => onSelect(option.value)}
-              className={`sticker-pill h-10 px-3 text-xs font-extrabold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
-                isSelected ? "bg-lavender text-ink" : "bg-surface text-ink"
-              }`}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-      {error ? (
-        <p role="alert" className="text-xs font-bold text-coral">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  );
 }
 
 function AddressFieldsGroup({
@@ -104,34 +60,56 @@ function AddressFieldsGroup({
       </div>
 
       <InputField
-        id="onboarding-street-address" name="streetAddress" type="text"
-        label="Street address / Hostel & Room" autoComplete="street-address"
+        id="onboarding-street-address"
+        name="streetAddress"
+        type="text"
+        label="Street address / Hostel & Room"
+        autoComplete="street-address"
         placeholder="e.g. Block B, Room 204, University Road"
         value={values.streetAddress}
         onChange={(e) => onChange("streetAddress", e.target.value)}
-        required disabled={isSaving} error={fieldErrors?.streetAddress}
+        required
+        disabled={isSaving}
+        error={fieldErrors?.streetAddress}
       />
 
       <div className="grid gap-5 sm:grid-cols-3">
         <InputField
-          id="onboarding-city" name="city" type="text" label="City"
-          autoComplete="address-level2" placeholder="e.g. Pune"
-          value={values.city} onChange={(e) => onChange("city", e.target.value)}
-          required disabled={isSaving} error={fieldErrors?.city}
+          id="onboarding-city"
+          name="city"
+          type="text"
+          label="City"
+          autoComplete="address-level2"
+          placeholder="e.g. Pune"
+          value={values.city}
+          onChange={(e) => onChange("city", e.target.value)}
+          required
+          disabled={isSaving}
+          error={fieldErrors?.city}
         />
         <StickerSelect
-          id="onboarding-state" name="state" label="State"
-          placeholder="Select state" options={STATE_OPTIONS}
+          id="onboarding-state"
+          name="state"
+          label="State"
+          placeholder="Select state"
+          options={STATE_OPTIONS}
           value={values.stateRegion}
           onChange={(val) => onChange("stateRegion", val)}
-          disabled={isSaving} error={fieldErrors?.state}
+          disabled={isSaving}
+          error={fieldErrors?.state}
         />
         <InputField
-          id="onboarding-postal-code" name="postalCode" type="text"
-          label="Postal / ZIP code" autoComplete="postal-code"
-          placeholder="e.g. 411001" value={values.postalCode}
+          id="onboarding-postal-code"
+          name="postalCode"
+          type="text"
+          label="Postal / ZIP code"
+          autoComplete="postal-code"
+          placeholder="e.g. 411001"
+          value={values.postalCode}
           onChange={(e) => onChange("postalCode", e.target.value)}
-          required disabled={isSaving} error={fieldErrors?.postalCode}
+          required
+          disabled={isSaving}
+          error={fieldErrors?.postalCode}
         />
       </div>
     </div>
@@ -153,40 +131,66 @@ function IdentityFieldsGroup({
     <>
       <div className="grid gap-5 sm:grid-cols-2">
         <InputField
-          id="onboarding-first-name" name="firstName" type="text"
-          label="First name" autoComplete="given-name" placeholder="Aarav"
+          id="onboarding-first-name"
+          name="firstName"
+          type="text"
+          label="First name"
+          autoComplete="given-name"
+          placeholder="Aarav"
           value={values.firstName}
           onChange={(e) => onChange("firstName", e.target.value)}
-          required disabled={isSaving} error={fieldErrors?.firstName}
+          required
+          disabled={isSaving}
+          error={fieldErrors?.firstName}
         />
         <InputField
-          id="onboarding-last-name" name="lastName" type="text"
-          label="Last name" autoComplete="family-name" placeholder="Sharma"
+          id="onboarding-last-name"
+          name="lastName"
+          type="text"
+          label="Last name"
+          autoComplete="family-name"
+          placeholder="Sharma"
           value={values.lastName}
           onChange={(e) => onChange("lastName", e.target.value)}
-          required disabled={isSaving} error={fieldErrors?.lastName}
+          required
+          disabled={isSaving}
+          error={fieldErrors?.lastName}
         />
       </div>
 
-      <GenderSelector
+      <GenderPillGroup
         value={values.gender}
         disabled={isSaving}
         error={fieldErrors?.gender}
+        gapClass="gap-2.5"
         onSelect={(val) => onChange("gender", val)}
       />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <InputField
-          id="onboarding-dob" name="dateOfBirth" type="date"
-          label="Date of birth" autoComplete="bday" value={values.dateOfBirth}
+          id="onboarding-dob"
+          name="dateOfBirth"
+          type="date"
+          label="Date of birth"
+          autoComplete="bday"
+          value={values.dateOfBirth}
           onChange={(e) => onChange("dateOfBirth", e.target.value)}
-          required disabled={isSaving} error={fieldErrors?.dateOfBirth}
+          required
+          disabled={isSaving}
+          error={fieldErrors?.dateOfBirth}
         />
         <InputField
-          id="onboarding-phone" name="phone" type="tel" label="Phone number"
-          autoComplete="tel" placeholder="+91 98765 43210" value={values.phone}
+          id="onboarding-phone"
+          name="phone"
+          type="tel"
+          label="Phone number"
+          autoComplete="tel"
+          placeholder="+91 98765 43210"
+          value={values.phone}
           onChange={(e) => onChange("phone", e.target.value)}
-          required disabled={isSaving} error={fieldErrors?.phone}
+          required
+          disabled={isSaving}
+          error={fieldErrors?.phone}
         />
       </div>
     </>

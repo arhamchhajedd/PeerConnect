@@ -19,8 +19,7 @@ const HTTP_STATUS = {
 } as const;
 
 function resolveHealthEnv():
-  | { ok: true; env: SupabasePublicEnv }
-  | { ok: false; response: NextResponse } {
+  { ok: true; env: SupabasePublicEnv } | { ok: false; response: NextResponse } {
   if (!hasSupabasePublicEnv()) {
     return {
       ok: false,

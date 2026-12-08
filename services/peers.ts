@@ -27,8 +27,7 @@ export interface ParsedPeerQuery {
 }
 
 export type PeerQueryParseResult =
-  | { ok: true; params: ParsedPeerQuery }
-  | { ok: false; error: string };
+  { ok: true; params: ParsedPeerQuery } | { ok: false; error: string };
 
 export interface PeerFeedPage {
   items: CampusPeerItem[];

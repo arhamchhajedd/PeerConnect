@@ -95,9 +95,7 @@ export function PeerFeedEmpty({
   onResetFilters: () => void;
 }): ReactElement {
   const hasActiveFilters =
-    selectedCategory !== "All" ||
-    Boolean(searchQuery) ||
-    selectedScope === "campus";
+    selectedCategory !== "All" || Boolean(searchQuery) || selectedScope === "campus";
 
   return (
     <div className="flex flex-col items-center justify-center rounded-[28px] border-2 border-dashed border-ink/35 bg-surface px-6 py-16 text-center">

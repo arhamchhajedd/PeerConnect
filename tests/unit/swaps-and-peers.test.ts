@@ -2,16 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { formatShortDate } from "../../lib/format/date.ts";
-import {
-  getDefaultBannerTheme,
-  isValidBannerTheme,
-} from "../../lib/profile/banners.ts";
+import { getDefaultBannerTheme, isValidBannerTheme } from "../../lib/profile/banners.ts";
 import { inferSkillCategory } from "../../lib/skills/categories.ts";
 import { normalizeCampusPeers } from "../../lib/skills/normalize-peers.ts";
-import {
-  filterAndRankPeers,
-  mergeUniquePeers,
-} from "../../lib/skills/peer-feed.ts";
+import { filterAndRankPeers, mergeUniquePeers } from "../../lib/skills/peer-feed.ts";
 import {
   computeSwapLimits,
   mapSwapRpcError,
@@ -53,10 +47,7 @@ describe("swaps validation, limits, and peer normalization", () => {
   });
 
   it("maps RPC error codes cleanly without leaking internals", () => {
-    assert.match(
-      mapSwapRpcError("DAILY_LIMIT_REACHED: raw detail"),
-      /daily limit of 5/i
-    );
+    assert.match(mapSwapRpcError("DAILY_LIMIT_REACHED: raw detail"), /daily limit of 5/i);
     assert.match(mapSwapRpcError("COOLDOWN_ACTIVE: raw"), /24 hours/i);
     assert.doesNotMatch(
       mapSwapRpcError("ERROR: relation secret_table does not exist"),
@@ -192,7 +183,12 @@ describe("swaps validation, limits, and peer normalization", () => {
       has_id_card: true,
       skill_type: "teach" as const,
       skills: [
-        { id: "s1", skill_name: "History", category: "Other" as const, proficiency: "advanced" as const },
+        {
+          id: "s1",
+          skill_name: "History",
+          category: "Other" as const,
+          proficiency: "advanced" as const,
+        },
       ],
       latest_skill_at: "",
     };
@@ -201,7 +197,12 @@ describe("swaps validation, limits, and peer normalization", () => {
       user_id: USER_B,
       display_name: "Meera",
       skills: [
-        { id: "s2", skill_name: "Python", category: "Coding" as const, proficiency: "advanced" as const },
+        {
+          id: "s2",
+          skill_name: "Python",
+          category: "Coding" as const,
+          proficiency: "advanced" as const,
+        },
       ],
     };
 

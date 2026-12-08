@@ -16,8 +16,35 @@ import {
 import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input";
 import { YEAR_OPTIONS } from "@/lib/profile/constants";
+import type { Profile } from "@/types/database";
 
 const MAX_BIO_LENGTH = 500;
+
+function str(value: string | null | undefined): string {
+  return value ?? "";
+}
+
+/**
+ * Maps a persisted profile row into controlled form values.
+ */
+export function buildInitialFormValues(profile: Profile): ProfileFormValues {
+  return {
+    firstName: str(profile.first_name),
+    lastName: str(profile.last_name),
+    gender: str(profile.gender),
+    dateOfBirth: str(profile.date_of_birth),
+    phone: str(profile.phone),
+    streetAddress: str(profile.street_address),
+    city: str(profile.city),
+    stateRegion: str(profile.state),
+    postalCode: str(profile.postal_code),
+    campusName: str(profile.campus_name),
+    department: str(profile.department),
+    yearOfStudy: profile.year_of_study ? String(profile.year_of_study) : "",
+    studentId: str(profile.student_id),
+    bio: str(profile.bio),
+  };
+}
 
 export type { ProfileFormValues };
 

@@ -4,7 +4,9 @@
 
 import { revalidatePath } from "next/cache";
 
+import type { PersonalDetailsInput } from "@/lib/validation/onboarding-types";
 import type { ServerSupabaseClient } from "@/services/auth-context";
+import type { Database } from "@/types/database";
 
 /** Extracts personal-details fields from a submitted `FormData` payload. */
 export function readPersonalDetailsForm(
@@ -58,12 +60,10 @@ export async function uploadStorageImage(
   file: File
 ): Promise<{ hasError: boolean }> {
   const arrayBuffer = await file.arrayBuffer();
-  const { error } = await supabase.storage
-    .from(bucket)
-    .upload(objectPath, arrayBuffer, {
-      contentType: file.type,
-      upsert: true,
-    });
+  const { error } = await supabase.storage.from(bucket).upload(objectPath, arrayBuffer, {
+    contentType: file.type,
+    upsert: true,
+  });
 
   return { hasError: Boolean(error) };
 }
@@ -82,12 +82,7 @@ export async function uploadStudentIdCard(input: {
   }
 
   const objectPath = `${userId}/id-card.${extension}`;
-  const upload = await uploadStorageImage(
-    supabase,
-    "student-id-cards",
-    objectPath,
-    file
-  );
+  const upload = await uploadStorageImage(supabase, "student-id-cards", objectPath, file);
 
   return upload.hasError ? { ok: false } : { ok: true, path: objectPath };
 }
@@ -98,4 +93,30 @@ export function revalidateProfileRoutes(): void {
   revalidatePath("/dashboard");
   revalidatePath("/swaps");
   revalidatePath("/messages");
+}
+
+/** Maps validated personal details into a Supabase `profiles` upsert payload. */
+export function buildPersonalProfileUpsert(input: {
+  userId: string;
+  email: string;
+  data: PersonalDetailsInput;
+  onboardingStep: number;
+}): Database["public"]["Tables"]["profiles"]["Insert"] {
+  const { userId, email, data, onboardingStep } = input;
+  return {
+    id: userId,
+    email: email.toLowerCase(),
+    first_name: data.firstName,
+    last_name: data.lastName,
+    full_name: `${data.firstName} ${data.lastName}`.trim(),
+    gender: data.gender,
+    date_of_birth: data.dateOfBirth,
+    phone: data.phone,
+    street_address: data.streetAddress,
+    city: data.city,
+    state: data.state,
+    postal_code: data.postalCode,
+    address: data.formattedAddress,
+    onboarding_step: onboardingStep,
+  };
 }

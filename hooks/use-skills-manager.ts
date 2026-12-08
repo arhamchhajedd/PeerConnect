@@ -36,8 +36,7 @@ export function useSkillsManager(
   const [skills, setSkills] = useState<UserSkill[]>(initialSkills);
   const [skillName, setSkillName] = useState("");
   const [skillType, setSkillType] = useState<SkillType>("teach");
-  const [proficiency, setProficiency] =
-    useState<SkillProficiency>("intermediate");
+  const [proficiency, setProficiency] = useState<SkillProficiency>("intermediate");
   const [skillError, setSkillError] = useState<string | null>(null);
   const [isMutatingSkill, startSkillTransition] = useTransition();
 
@@ -63,9 +62,7 @@ export function useSkillsManager(
 
       if (result.status === "error") {
         setSkillError(
-          result.fieldErrors?.skillName ??
-            result.message ??
-            "Could not add skill."
+          result.fieldErrors?.skillName ?? result.message ?? "Could not add skill."
         );
         return;
       }

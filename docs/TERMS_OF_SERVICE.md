@@ -1,6 +1,6 @@
 # Terms of Service — PeerConnect
 
-*Last updated: December 8, 2026*
+_Last updated: December 8, 2026_
 
 By creating an account or using **PeerConnect**, you agree to these Terms of Service and our [Code of Conduct](../CODE_OF_CONDUCT.md).
 
@@ -31,6 +31,7 @@ By creating an account or using **PeerConnect**, you agree to these Terms of Ser
 ## 4. Acceptable Use & Academic Integrity
 
 When using PeerConnect, you agree to:
+
 - **Teach and learn honestly:** Use PeerConnect for mentoring, concept walkthroughs, practice sessions, and study guidance—**never** for contract cheating, plagiarism, or taking exams on another student's behalf.
 - **Respect consent & boundaries:** Only message peers through accepted swaps, respect declined requests, and keep all communication respectful.
 - **Leave honest reviews:** Submit truthful 1–5 star ratings and constructive reviews based on real completed swaps.
@@ -49,6 +50,7 @@ When using PeerConnect, you agree to:
 ## 6. Platform Limits & Enforcement
 
 PeerConnect enforces fair-use rules automatically in PostgreSQL:
+
 - **5 swap requests per rolling 24 hours** per student.
 - **Accepted-only messaging** (`swap_messages` RLS).
 - **One review per participant per completed swap** (`UNIQUE (swap_id, reviewer_id)`).

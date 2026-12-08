@@ -50,13 +50,13 @@ Examples of unacceptable behavior include:
 
 Beyond community norms, PeerConnect enforces key safety standards directly in software and PostgreSQL:
 
-| Principle | Technical Enforcement |
-| --- | --- |
-| **Consent-First Messaging** | `swap_messages` RLS (`0011_swap_messages.sql`) restricts `SELECT`/`INSERT` strictly to participants of `accepted` or `completed` swaps. |
-| **Anti-Spam Rate Cap** | `create_swap_request` RPC (`0010` + `0014`) enforces a hard 5 requests per rolling 24-hour cap and blocks duplicate active/pending swaps. |
-| **Personal Comfort Filters** | `list_campus_peers` RPC (`0009`) enforces each student's `preferred_peer_gender` (`everyone` / `female` / `male`) server-side. |
-| **PII Minimization** | `get_student_public_profile` RPC (`0012` + `0013`) never exposes email, phone, DOB, address, or ID cards. |
-| **Tamper-Resistant Reviews** | `0014_harden_swap_table_writes.sql` revokes direct client table writes on `swap_reviews` and `swap_requests`. |
+| Principle                    | Technical Enforcement                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Consent-First Messaging**  | `swap_messages` RLS (`0011_swap_messages.sql`) restricts `SELECT`/`INSERT` strictly to participants of `accepted` or `completed` swaps.   |
+| **Anti-Spam Rate Cap**       | `create_swap_request` RPC (`0010` + `0014`) enforces a hard 5 requests per rolling 24-hour cap and blocks duplicate active/pending swaps. |
+| **Personal Comfort Filters** | `list_campus_peers` RPC (`0009`) enforces each student's `preferred_peer_gender` (`everyone` / `female` / `male`) server-side.            |
+| **PII Minimization**         | `get_student_public_profile` RPC (`0012` + `0013`) never exposes email, phone, DOB, address, or ID cards.                                 |
+| **Tamper-Resistant Reviews** | `0014_harden_swap_table_writes.sql` revokes direct client table writes on `swap_reviews` and `swap_requests`.                             |
 
 ---
 

@@ -4,13 +4,7 @@
 
 import type { ButtonHTMLAttributes, ReactElement } from "react";
 
-type ButtonVariant =
-  | "primary"
-  | "lavender"
-  | "mustard"
-  | "coral"
-  | "secondary"
-  | "ghost";
+type ButtonVariant = "primary" | "lavender" | "mustard" | "coral" | "secondary" | "ghost";
 type ButtonSize = "sm" | "md" | "lg";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

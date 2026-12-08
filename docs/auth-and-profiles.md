@@ -5,6 +5,7 @@
 Copy and paste the contents of `supabase/migrations/0001_initial_profiles.sql` into **Supabase Dashboard → SQL Editor** and run it.
 
 This migration creates:
+
 - `public.profiles` linked 1-to-1 with `auth.users(id)` (`ON DELETE CASCADE`)
 - `idx_profiles_campus_lower` index for case-insensitive campus matching
 - `set_profiles_updated_at` trigger to maintain `updated_at`
@@ -14,6 +15,7 @@ This migration creates:
 ## 2. Configure Supabase Auth URLs
 
 In **Supabase Dashboard → Authentication → URL Configuration**:
+
 - **Site URL:** `http://localhost:3000` (update to your production domain when deployed)
 - **Additional Redirect URLs:** `http://localhost:3000/auth/callback`
 

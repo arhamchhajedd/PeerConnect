@@ -113,10 +113,7 @@ type SwapMessageRow = {
   created_at: string;
 };
 
-type SwapMessageInsert = Pick<
-  SwapMessageRow,
-  "swap_id" | "sender_id" | "body"
-> &
+type SwapMessageInsert = Pick<SwapMessageRow, "swap_id" | "sender_id" | "body"> &
   Partial<Pick<SwapMessageRow, "id" | "created_at">>;
 
 export type Database = {

@@ -22,8 +22,7 @@ export interface SignupInput {
 }
 
 export type ValidationResult<T> =
-  | { success: true; data: T }
-  | { success: false; fieldErrors: AuthFieldErrors };
+  { success: true; data: T } | { success: false; fieldErrors: AuthFieldErrors };
 
 function normalizeEmail(value: unknown): string {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
@@ -158,11 +157,7 @@ export function sanitizeRedirectPath(
     return fallback;
   }
   const trimmed = nextPath.trim();
-  if (
-    !trimmed.startsWith("/") ||
-    trimmed.startsWith("//") ||
-    trimmed.includes("\\")
-  ) {
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
     return fallback;
   }
   return trimmed;

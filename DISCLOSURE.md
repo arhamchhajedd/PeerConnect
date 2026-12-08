@@ -6,7 +6,7 @@ This document provides clear disclosures regarding the development, AI assistanc
 
 ## 1. Hackathon & Project Context
 
-- **Event / Track:** *Campus & Industries | Build Smarter Ecosystems* — **Campus Environment** vertical.
+- **Event / Track:** _Campus & Industries | Build Smarter Ecosystems_ — **Campus Environment** vertical.
 - **Author:** Arham Chhajed (`@arhamchhajedd`).
 - **Status:** Functional full-stack hackathon MVP backed by real Supabase Auth, Postgres (RLS + RPCs), Realtime, and Storage — **zero fake/mock data in production paths**.
 
@@ -15,6 +15,7 @@ This document provides clear disclosures regarding the development, AI assistanc
 ## 2. AI Assistance Disclosure
 
 AI coding assistants were used during development as engineering pair-programmers for:
+
 - Scaffolding Next.js 16 App Router routes, TypeScript validation utilities, and SQL migrations.
 - Auditing security boundaries, RLS policies, WCAG AA contrast ratios, and HTTP security headers.
 - Authoring unit/integration tests and technical documentation.
@@ -39,11 +40,11 @@ All architectural decisions, product specifications, database migrations, Supaba
 
 ## 4. Third-Party Services & Dependencies
 
-| Service / Package | Role | Data Shared |
-| --- | --- | --- |
-| **Supabase** (Auth, Postgres, Realtime, Storage) | Primary backend infrastructure | User auth, profile/swap/message/review records, uploaded avatars & ID cards |
+| Service / Package                                 | Role                                                         | Data Shared                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| **Supabase** (Auth, Postgres, Realtime, Storage)  | Primary backend infrastructure                               | User auth, profile/swap/message/review records, uploaded avatars & ID cards |
 | **Google Fonts** (bundled via `next/font/google`) | Self-hosted `Plus Jakarta Sans` & `Geist Mono` at build time | None at runtime (served as self-hosted `.woff2` from `/_next/static/media`) |
-| **Vercel** *(recommended deployment host)* | Next.js hosting & edge delivery | Standard HTTP request metadata |
+| **Vercel** _(recommended deployment host)_        | Next.js hosting & edge delivery                              | Standard HTTP request metadata                                              |
 
 ---
 

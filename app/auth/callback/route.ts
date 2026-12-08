@@ -26,9 +26,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         .eq("id", data.user.id)
         .maybeSingle();
 
-      const targetPath = profile?.onboarding_completed
-        ? nextPath
-        : "/onboarding";
+      const targetPath = profile?.onboarding_completed ? nextPath : "/onboarding";
       return NextResponse.redirect(`${origin}${targetPath}`);
     }
   }

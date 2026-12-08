@@ -83,8 +83,8 @@ function EmptySwapsTabState({
         Nothing in {tabLabel} yet
       </h2>
       <p className="mt-1 max-w-sm text-xs font-medium text-muted-foreground">
-        Explore campus peers on your dashboard and send a swap request with a
-        short cover letter to get started.
+        Explore campus peers on your dashboard and send a swap request with a short cover
+        letter to get started.
       </p>
       <Link
         href="/dashboard"
@@ -108,9 +108,7 @@ export function SwapsBoard({
   const [activeTab, setActiveTab] = useState<SwapsTab>("incoming");
   const [actionError, setActionError] = useState<string | null>(initialError);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [reviewSwap, setReviewSwap] = useState<SwapRequestWithPeer | null>(
-    null
-  );
+  const [reviewSwap, setReviewSwap] = useState<SwapRequestWithPeer | null>(null);
   const [, startTransition] = useTransition();
 
   const limits = useMemo(
@@ -140,8 +138,7 @@ export function SwapsBoard({
   ];
 
   const visibleList = grouped[activeTab];
-  const activeTabLabel =
-    tabs.find((tab) => tab.id === activeTab)?.label ?? "Swaps";
+  const activeTabLabel = tabs.find((tab) => tab.id === activeTab)?.label ?? "Swaps";
 
   function handleAction(swapId: string, action: SwapLifecycleAction): void {
     setActionError(null);
@@ -195,9 +192,7 @@ export function SwapsBoard({
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
               className={`sticker-pill inline-flex h-10 items-center gap-2 px-4 text-xs font-extrabold cursor-pointer ${
-                isActive
-                  ? "bg-charcoal text-white"
-                  : "bg-surface text-ink hover:bg-cream"
+                isActive ? "bg-charcoal text-white" : "bg-surface text-ink hover:bg-cream"
               }`}
             >
               <span>{tab.label}</span>

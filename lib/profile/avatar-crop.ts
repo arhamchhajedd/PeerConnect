@@ -68,9 +68,7 @@ export function clampCropOffset(
  * Clamps and rounds a candidate zoom value within allowed bounds.
  */
 export function clampAvatarZoom(nextZoom: number): number {
-  const rounded = Number(
-    nextZoom.toFixed(AVATAR_CROP_CONFIG.zoomPrecisionDigits)
-  );
+  const rounded = Number(nextZoom.toFixed(AVATAR_CROP_CONFIG.zoomPrecisionDigits));
   return Math.min(
     AVATAR_CROP_CONFIG.maxZoom,
     Math.max(AVATAR_CROP_CONFIG.minZoom, rounded)

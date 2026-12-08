@@ -4,13 +4,7 @@
  * Header and message-list subcomponents for the active chat thread pane.
  */
 
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Loader2,
-  ShieldCheck,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, ShieldCheck, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactElement, RefObject } from "react";

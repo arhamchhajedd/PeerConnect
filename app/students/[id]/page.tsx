@@ -48,10 +48,8 @@ function renderStudentProfileError(): ReactElement {
       className="sticker-card-sm mx-auto max-w-lg bg-coral-soft p-6 text-center text-sm font-bold text-ink"
     >
       Could not load this student profile. Make sure migration{" "}
-      <code className="font-mono text-xs">
-        0012_student_public_profile_rpc.sql
-      </code>{" "}
-      has been run in Supabase SQL Editor.
+      <code className="font-mono text-xs">0012_student_public_profile_rpc.sql</code> has
+      been run in Supabase SQL Editor.
     </div>
   );
 }
@@ -108,8 +106,7 @@ export default async function StudentProfilePage({
     redirect("/onboarding");
   }
 
-  const student =
-    ((studentResult.data ?? []) as StudentPublicProfile[])[0] ?? null;
+  const student = ((studentResult.data ?? []) as StudentPublicProfile[])[0] ?? null;
   if (!student && !studentResult.error) {
     notFound();
   }

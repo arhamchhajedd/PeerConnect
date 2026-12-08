@@ -31,8 +31,7 @@ export function SkillsStudioStep({
   onComplete,
 }: SkillsStudioStepProps): ReactElement {
   const isReadyToFinish =
-    skillsManager.teachSkills.length > 0 &&
-    skillsManager.learnSkills.length > 0;
+    skillsManager.teachSkills.length > 0 && skillsManager.learnSkills.length > 0;
 
   return (
     <section aria-labelledby="step-3-heading" className="space-y-7">
@@ -48,8 +47,8 @@ export function SkillsStudioStep({
           Build your skill stack
         </h1>
         <p className="max-w-xl text-base font-medium text-muted-foreground">
-          Add at least 1 skill you can teach and 1 skill you want to learn to
-          unlock campus matching.
+          Add at least 1 skill you can teach and 1 skill you want to learn to unlock
+          campus matching.
         </p>
       </div>
 
@@ -96,8 +95,12 @@ export function SkillsStudioStep({
 
       <div className="flex flex-col-reverse gap-3 border-t-2 border-ink/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <Button
-          type="button" variant="secondary" size="lg" onClick={onBack}
-          disabled={isCompleting} className="w-full sm:w-auto"
+          type="button"
+          variant="secondary"
+          size="lg"
+          onClick={onBack}
+          disabled={isCompleting}
+          className="w-full sm:w-auto"
         >
           <ArrowLeft className="h-4 w-4 stroke-[2.5]" />
           <span>Back</span>
@@ -114,8 +117,12 @@ export function SkillsStudioStep({
               : "Add 1 teach + 1 learn skill"}
           </span>
           <Button
-            type="button" variant="lavender" size="lg" onClick={onComplete}
-            isLoading={isCompleting} loadingText="Finishing..."
+            type="button"
+            variant="lavender"
+            size="lg"
+            onClick={onComplete}
+            isLoading={isCompleting}
+            loadingText="Finishing..."
             className="w-full sm:w-auto sm:min-w-[210px]"
           >
             <span>Go to dashboard</span>

@@ -1,32 +1,33 @@
 # Problem Statement & Vertical Alignment — PeerConnect
 
-**Hackathon Theme:** *Campus & Industries | Build Smarter Ecosystems*  
-**Chosen Vertical:** **Campus Environment** *(Student Utilities, Academic Assistance, Career Development)*
+**Hackathon Theme:** _Campus & Industries | Build Smarter Ecosystems_  
+**Chosen Vertical:** **Campus Environment** _(Student Utilities, Academic Assistance, Career Development)_
 
 ---
 
 ## 1. The Core Problem
 
 On every college campus, thousands of students sit just classrooms apart with **complementary skill gaps**:
+
 - Student A excels at Python and Data Structures, but struggles with English communication and presentation skills for placements.
 - Student B is fluent in English and Figma UI Design, but struggles with Mathematics and introductory coding assignments.
 
 Despite having all the necessary expertise already present on campus, students face three persistent barriers:
 
 1. **High Cost of Private Tutoring:** 1-on-1 tutors, coaching institutes, and paid mentoring platforms are financially out of reach for most college students.
-2. **Invisible Campus Talent:** Students have no structured way to discover *who on their own campus* knows the skill they need help with—and wants to learn the skill they can teach.
+2. **Invisible Campus Talent:** Students have no structured way to discover _who on their own campus_ knows the skill they need help with—and wants to learn the skill they can teach.
 3. **Unsafe & Noisy Ad-Hoc Channels:** Asking in huge WhatsApp/Discord groups gets buried quickly, lacks accountability, and exposes students (especially first-year and female students) to unsolicited DMs.
 
 ---
 
 ## 2. Why Existing Alternatives Fall Short
 
-| Existing Option | Limitation for College Students |
-| --- | --- |
-| **Paid Tutoring Platforms** | Expensive hourly fees; transactional rather than peer-community driven. |
-| **Recorded Video Courses (YouTube / MOOCs)** | Passive, one-way content; no personalized feedback, accountability, or live Q&A. |
-| **College WhatsApp / Telegram Groups** | Unsearchable, noisy, zero structured matching, no safety filters, high spam. |
-| **Generic Social Networks (LinkedIn / Instagram)** | Not built for reciprocal skill trading; cold DMs feel awkward and unsafe. |
+| Existing Option                                    | Limitation for College Students                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Paid Tutoring Platforms**                        | Expensive hourly fees; transactional rather than peer-community driven.          |
+| **Recorded Video Courses (YouTube / MOOCs)**       | Passive, one-way content; no personalized feedback, accountability, or live Q&A. |
+| **College WhatsApp / Telegram Groups**             | Unsearchable, noisy, zero structured matching, no safety filters, high spam.     |
+| **Generic Social Networks (LinkedIn / Instagram)** | Not built for reciprocal skill trading; cold DMs feel awkward and unsafe.        |
 
 ---
 
@@ -41,8 +42,9 @@ Despite having all the necessary expertise already present on campus, students f
 ## 4. The PeerConnect Solution
 
 **PeerConnect** transforms a campus into a **zero-cost, reciprocal peer-learning ecosystem**:
+
 - **Mutual Value Exchange:** Teach what you know, learn what you need—no money involved.
-- **Dual-Mode Discovery:** Instantly flip between *Learning Mode* and *Teaching Mode* with campus scope, skill categories, and gender safety filters.
+- **Dual-Mode Discovery:** Instantly flip between _Learning Mode_ and _Teaching Mode_ with campus scope, skill categories, and gender safety filters.
 - **Structured & Consent-Based:** 5 swap requests/day cap, strict skill selection + cover letters, and real-time chat unlocked **only after acceptance**.
 - **Trust Built Over Time:** 5-star reviews and ratings on public campus profiles reward helpful peer mentors while keeping all personal PII private.
 

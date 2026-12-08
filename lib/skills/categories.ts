@@ -43,28 +43,23 @@ const CATEGORY_MATCHERS: readonly {
   },
   {
     category: "Science",
-    pattern:
-      /(physics|chemistry|biology|science|electronics|mechanics|thermodynamics)/,
+    pattern: /(physics|chemistry|biology|science|electronics|mechanics|thermodynamics)/,
   },
   {
     category: "Design",
-    pattern:
-      /(design|figma|ui|ux|photoshop|illustrator|video|editing|art|drawing)/,
+    pattern: /(design|figma|ui|ux|photoshop|illustrator|video|editing|art|drawing)/,
   },
   {
     category: "Communication",
-    pattern:
-      /(speaking|presentation|debate|interview|communication|leadership)/,
+    pattern: /(speaking|presentation|debate|interview|communication|leadership)/,
   },
   {
     category: "Business",
-    pattern:
-      /(finance|accounting|marketing|economics|excel|business|management)/,
+    pattern: /(finance|accounting|marketing|economics|excel|business|management)/,
   },
   {
     category: "Languages",
-    pattern:
-      /(hindi|spanish|french|german|japanese|korean|marathi|tamil|language)/,
+    pattern: /(hindi|spanish|french|german|japanese|korean|marathi|tamil|language)/,
   },
 ];
 
@@ -80,8 +75,6 @@ export function isValidSkillCategory(value: string): value is SkillCategory {
  */
 export function inferSkillCategory(skillName: string): SkillCategory {
   const normalized = skillName.toLowerCase();
-  const match = CATEGORY_MATCHERS.find(({ pattern }) =>
-    pattern.test(normalized)
-  );
+  const match = CATEGORY_MATCHERS.find(({ pattern }) => pattern.test(normalized));
   return match ? match.category : "Other";
 }

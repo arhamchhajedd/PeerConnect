@@ -59,10 +59,7 @@ function PeerFeedPanelBody({
 
   if (activeFeed.error && activeFeed.items.length === 0) {
     return (
-      <PeerFeedError
-        message={activeFeed.error}
-        onRetry={controller.retryActiveFeed}
-      />
+      <PeerFeedError message={activeFeed.error} onRetry={controller.retryActiveFeed} />
     );
   }
 
@@ -104,14 +101,10 @@ function PeerFeedPanelBody({
 /**
  * Renders the main PeerConnect discovery dashboard workspace.
  */
-export function PeerDiscoveryBoard(
-  props: PeerDiscoveryBoardProps
-): ReactElement {
+export function PeerDiscoveryBoard(props: PeerDiscoveryBoardProps): ReactElement {
   const controller = usePeerDiscovery(props);
   const { isLearningMode, activeFeed, visiblePeers } = controller;
-  const userActiveSkills = isLearningMode
-    ? props.myLearnSkills
-    : props.myTeachSkills;
+  const userActiveSkills = isLearningMode ? props.myLearnSkills : props.myTeachSkills;
 
   return (
     <div className="space-y-7">
@@ -144,9 +137,7 @@ export function PeerDiscoveryBoard(
       <section
         id="peer-feed-panel"
         role="tabpanel"
-        aria-labelledby={
-          isLearningMode ? "tab-learning-mode" : "tab-teaching-mode"
-        }
+        aria-labelledby={isLearningMode ? "tab-learning-mode" : "tab-teaching-mode"}
         aria-live="polite"
         className="space-y-5"
       >

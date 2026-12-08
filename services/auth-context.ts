@@ -242,7 +242,6 @@ export function countIncomingPendingSwaps(
   swaps: readonly SwapRequestWithPeer[],
   userId: string
 ): number {
-  return swaps.filter(
-    (swap) => swap.recipient_id === userId && swap.status === "pending"
-  ).length;
+  return swaps.filter((swap) => swap.recipient_id === userId && swap.status === "pending")
+    .length;
 }

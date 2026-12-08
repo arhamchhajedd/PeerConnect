@@ -26,11 +26,7 @@ import {
 } from "@/components/swaps/request-swap-modal-parts";
 import { Button } from "@/components/ui/button";
 import { StickerMultiSelect } from "@/components/ui/multi-select";
-import type {
-  CampusPeerItem,
-  SwapUsageLimits,
-  UserSkill,
-} from "@/types/database";
+import type { CampusPeerItem, SwapUsageLimits, UserSkill } from "@/types/database";
 
 interface RequestSwapModalProps {
   peer: CampusPeerItem | null;
@@ -98,8 +94,7 @@ export function RequestSwapModal({
   const dailyRemaining = Math.max(0, limits.dailyLimit - limits.dailyUsed);
   const limitWarning = resolveLimitWarning(limits, dailyRemaining);
   const isAtLimit = Boolean(limitWarning);
-  const missingOwnSkills =
-    teachOptions.length === 0 || learnOptions.length === 0;
+  const missingOwnSkills = teachOptions.length === 0 || learnOptions.length === 0;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();

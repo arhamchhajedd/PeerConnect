@@ -55,11 +55,7 @@ export function validateDateOfBirth(dateOfBirth: string): string | undefined {
   const maxDate = new Date();
   maxDate.setFullYear(maxDate.getFullYear() - ONBOARDING_LIMITS.minAgeYears);
 
-  if (
-    Number.isNaN(parsedDob.getTime()) ||
-    parsedDob < minDate ||
-    parsedDob > maxDate
-  ) {
+  if (Number.isNaN(parsedDob.getTime()) || parsedDob < minDate || parsedDob > maxDate) {
     return `You must be at least ${ONBOARDING_LIMITS.minAgeYears} years old to join PeerConnect.`;
   }
 
@@ -72,11 +68,7 @@ export function validatePhone(phone: string): string | undefined {
     return "Phone number is required.";
   }
   const { phoneMin, phoneMax } = ONBOARDING_LIMITS;
-  if (
-    phone.length < phoneMin ||
-    phone.length > phoneMax ||
-    !PHONE_PATTERN.test(phone)
-  ) {
+  if (phone.length < phoneMin || phone.length > phoneMax || !PHONE_PATTERN.test(phone)) {
     return "Enter a valid phone number (7–20 digits).";
   }
   return undefined;
@@ -138,8 +130,7 @@ export function validateAcademicMeta(
   meta: { yearRaw: string; studentId: string; bio: string }
 ): number {
   const parsedYear = Number(meta.yearRaw);
-  const { yearMin, yearMax, studentIdMin, studentIdMax, bioMax } =
-    ONBOARDING_LIMITS;
+  const { yearMin, yearMax, studentIdMin, studentIdMax, bioMax } = ONBOARDING_LIMITS;
 
   if (
     !meta.yearRaw ||
@@ -152,8 +143,7 @@ export function validateAcademicMeta(
 
   if (
     meta.studentId &&
-    (meta.studentId.length < studentIdMin ||
-      meta.studentId.length > studentIdMax)
+    (meta.studentId.length < studentIdMin || meta.studentId.length > studentIdMax)
   ) {
     errors.studentId = "Student ID must be between 2 and 50 characters.";
   }

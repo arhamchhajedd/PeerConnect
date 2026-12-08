@@ -14,10 +14,7 @@ import {
 } from "@/components/onboarding/onboarding-sidebar";
 import { PersonalDetailsStep } from "@/components/onboarding/personal-details-step";
 import { SkillsStudioStep } from "@/components/onboarding/skills-studio-step";
-import {
-  ONBOARDING_STEP,
-  useOnboardingWizard,
-} from "@/hooks/use-onboarding-wizard";
+import { ONBOARDING_STEP, useOnboardingWizard } from "@/hooks/use-onboarding-wizard";
 import type { Profile, UserSkill } from "@/types/database";
 
 interface OnboardingWizardProps {

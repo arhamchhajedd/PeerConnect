@@ -48,38 +48,38 @@ flowchart TB
 
 ## 2. Layered Codebase Structure
 
-| Layer | Directory / Files | Responsibility |
-| --- | --- | --- |
-| **Request Proxy** | `proxy.ts`, `lib/supabase/proxy.ts` | Refreshes Supabase SSR session cookies, verifies JWT claims via `getClaims()`, protects authenticated routes, redirects signed-in users away from `/login` and `/signup`. |
-| **App Router Pages** | `app/**/page.tsx` | Server Components by default; load authenticated user profile, skills, swaps, messages, and reviews server-side before hydrating interactive client islands. |
-| **Server Actions** | `app/{auth,onboarding,dashboard,profile,swaps}/actions.ts` | Server-validated mutations (auth, 3-step onboarding, ID card & avatar uploads, safety preference updates, swap requests/responses/completion, messaging) + `revalidatePath`. |
-| **API Route Handlers** | `app/api/**/route.ts`, `app/auth/callback/route.ts` | JSON endpoints for paginated peer discovery (`/api/peers`), swap message history (`/api/swaps/[id]/messages`), Supabase health check (`/api/health/supabase`), and PKCE callback. |
-| **UI Components** | `components/{dashboard,layout,messages,onboarding,profile,swaps,ui}/` | Reusable sticker UI primitives (`Button`, `StickerSelect`, `MultiSelect`, `Navbar`, `DashboardHeader`) and feature workspaces. |
-| **Domain & Validation** | `lib/{env.ts,format/,profile/,skills/,supabase/,validation/}` | Strictly typed env config, SSR/browser Supabase clients, input validators, skill category inference, peer deduplication, hydration-safe date formatting. |
-| **Database & Types** | `supabase/migrations/0001..0014`, `types/database.ts` | Authoritative PostgreSQL schema, indexes, RLS policies, triggers, RPC functions, and synchronized TypeScript definitions. |
+| Layer                   | Directory / Files                                                     | Responsibility                                                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Request Proxy**       | `proxy.ts`, `lib/supabase/proxy.ts`                                   | Refreshes Supabase SSR session cookies, verifies JWT claims via `getClaims()`, protects authenticated routes, redirects signed-in users away from `/login` and `/signup`.         |
+| **App Router Pages**    | `app/**/page.tsx`                                                     | Server Components by default; load authenticated user profile, skills, swaps, messages, and reviews server-side before hydrating interactive client islands.                      |
+| **Server Actions**      | `app/{auth,onboarding,dashboard,profile,swaps}/actions.ts`            | Server-validated mutations (auth, 3-step onboarding, ID card & avatar uploads, safety preference updates, swap requests/responses/completion, messaging) + `revalidatePath`.      |
+| **API Route Handlers**  | `app/api/**/route.ts`, `app/auth/callback/route.ts`                   | JSON endpoints for paginated peer discovery (`/api/peers`), swap message history (`/api/swaps/[id]/messages`), Supabase health check (`/api/health/supabase`), and PKCE callback. |
+| **UI Components**       | `components/{dashboard,layout,messages,onboarding,profile,swaps,ui}/` | Reusable sticker UI primitives (`Button`, `StickerSelect`, `MultiSelect`, `Navbar`, `DashboardHeader`) and feature workspaces.                                                    |
+| **Domain & Validation** | `lib/{env.ts,format/,profile/,skills/,supabase/,validation/}`         | Strictly typed env config, SSR/browser Supabase clients, input validators, skill category inference, peer deduplication, hydration-safe date formatting.                          |
+| **Database & Types**    | `supabase/migrations/0001..0014`, `types/database.ts`                 | Authoritative PostgreSQL schema, indexes, RLS policies, triggers, RPC functions, and synchronized TypeScript definitions.                                                         |
 
 ---
 
 ## 3. Application Route Map
 
-| Route | Rendering | Auth Required | Purpose |
-| --- | --- | --- | --- |
-| `/` | Dynamic Server | No | Public landing page, value proposition, FAQ, Schema.org JSON-LD |
-| `/login` | Dynamic Server | No (redirects if signed in) | Email + password sign-in |
-| `/signup` | Dynamic Server | No (redirects if signed in) | Email + password registration (+ optional campus domain check) |
-| `/auth/callback` | Route Handler | No | PKCE `exchangeCodeForSession` + safe redirect |
-| `/onboarding` | Dynamic Server | Yes | 3-step profile setup (Personal → College + ID Card → Skills Studio) |
-| `/dashboard` | Dynamic Server | Yes | Dual-mode Learning ⇄ Teaching peer discovery with infinite scroll |
-| `/swaps` | Dynamic Server | Yes | Incoming & outgoing swap requests, accept/decline/cancel/complete + 5-star review |
-| `/swaps/[id]` | Dynamic Server | Yes | Redirects cleanly into `/messages?swap=<id>` |
-| `/messages` | Dynamic Server | Yes | Split-pane realtime chat workspace for accepted/completed swaps |
-| `/profile` | Dynamic Server | Yes | Personal profile editor, avatar cropper, banner shuffle, received reviews |
-| `/students/[id]` | Dynamic Server | Yes | Public campus profile for any peer (zero PII, ratings, reviews, request swap) |
-| `/opengraph-image`, `/twitter-image` | Static (`next/og`) | No | Dynamic `1200x630` PNG social preview card |
-| `/robots.txt`, `/sitemap.xml` | Static | No | Search engine crawl rules and XML sitemap |
-| `/api/health/supabase` | Route Handler | No | Live Supabase Auth health probe |
-| `/api/peers` | Route Handler | Yes (`401`) | Paginated peer discovery JSON API |
-| `/api/swaps/[id]/messages` | Route Handler | Yes (`401`) | Message history for an accepted/completed swap (`GET` only; `POST` returns `405`) |
+| Route                                | Rendering          | Auth Required               | Purpose                                                                           |
+| ------------------------------------ | ------------------ | --------------------------- | --------------------------------------------------------------------------------- |
+| `/`                                  | Dynamic Server     | No                          | Public landing page, value proposition, FAQ, Schema.org JSON-LD                   |
+| `/login`                             | Dynamic Server     | No (redirects if signed in) | Email + password sign-in                                                          |
+| `/signup`                            | Dynamic Server     | No (redirects if signed in) | Email + password registration (+ optional campus domain check)                    |
+| `/auth/callback`                     | Route Handler      | No                          | PKCE `exchangeCodeForSession` + safe redirect                                     |
+| `/onboarding`                        | Dynamic Server     | Yes                         | 3-step profile setup (Personal → College + ID Card → Skills Studio)               |
+| `/dashboard`                         | Dynamic Server     | Yes                         | Dual-mode Learning ⇄ Teaching peer discovery with infinite scroll                 |
+| `/swaps`                             | Dynamic Server     | Yes                         | Incoming & outgoing swap requests, accept/decline/cancel/complete + 5-star review |
+| `/swaps/[id]`                        | Dynamic Server     | Yes                         | Redirects cleanly into `/messages?swap=<id>`                                      |
+| `/messages`                          | Dynamic Server     | Yes                         | Split-pane realtime chat workspace for accepted/completed swaps                   |
+| `/profile`                           | Dynamic Server     | Yes                         | Personal profile editor, avatar cropper, banner shuffle, received reviews         |
+| `/students/[id]`                     | Dynamic Server     | Yes                         | Public campus profile for any peer (zero PII, ratings, reviews, request swap)     |
+| `/opengraph-image`, `/twitter-image` | Static (`next/og`) | No                          | Dynamic `1200x630` PNG social preview card                                        |
+| `/robots.txt`, `/sitemap.xml`        | Static             | No                          | Search engine crawl rules and XML sitemap                                         |
+| `/api/health/supabase`               | Route Handler      | No                          | Live Supabase Auth health probe                                                   |
+| `/api/peers`                         | Route Handler      | Yes (`401`)                 | Paginated peer discovery JSON API                                                 |
+| `/api/swaps/[id]/messages`           | Route Handler      | Yes (`401`)                 | Message history for an accepted/completed swap (`GET` only; `POST` returns `405`) |
 
 ---
 

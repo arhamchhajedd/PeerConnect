@@ -10,12 +10,7 @@ export type SkillType = "teach" | "learn";
 export type SkillProficiency = "beginner" | "intermediate" | "advanced";
 export type Gender = "male" | "female" | "other" | "prefer_not_to_say";
 export type PreferredPeerGender = "all" | "male" | "female";
-export type SwapStatus =
-  | "pending"
-  | "accepted"
-  | "declined"
-  | "cancelled"
-  | "completed";
+export type SwapStatus = "pending" | "accepted" | "declined" | "cancelled" | "completed";
 
 export interface SwapRequestWithPeer {
   id: string;

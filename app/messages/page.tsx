@@ -13,16 +13,12 @@ import {
   loadHeaderProfile,
   requireAuthenticatedContext,
 } from "@/services/auth-context";
-import {
-  loadSwapMessages,
-  selectMessageableConversations,
-} from "@/services/swaps";
+import { loadSwapMessages, selectMessageableConversations } from "@/services/swaps";
 import type { SwapMessage, SwapRequestWithPeer } from "@/types/database";
 
 export const metadata: Metadata = {
   title: "Messages",
-  description:
-    "Chat with your accepted campus skill swap partners on PeerConnect.",
+  description: "Chat with your accepted campus skill swap partners on PeerConnect.",
   robots: { index: false, follow: false },
 };
 
@@ -61,8 +57,7 @@ export default async function MessagesPage({
   searchParams,
 }: PageProps<"/messages">): Promise<ReactElement> {
   const params = await searchParams;
-  const requestedSwapId =
-    typeof params.swap === "string" ? params.swap.trim() : null;
+  const requestedSwapId = typeof params.swap === "string" ? params.swap.trim() : null;
 
   const { supabase, user } = await requireAuthenticatedContext("/messages");
   const [profile, swapsResult] = await Promise.all([

@@ -22,8 +22,8 @@ export function CtaSection(): ReactElement {
               Ready to trade skills on your campus?
             </h2>
             <p className="text-sm font-medium leading-relaxed text-ink/85 sm:text-base">
-              Create your free account in 30 seconds, add what you can teach and
-              want to learn, and match with peers today.
+              Create your free account in 30 seconds, add what you can teach and want to
+              learn, and match with peers today.
             </p>
           </div>
 

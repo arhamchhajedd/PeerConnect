@@ -29,17 +29,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   const parsed = parsePeersQueryParams(new URL(request.url).searchParams);
   if (!parsed.ok) {
-    return NextResponse.json(
-      { error: parsed.error },
-      { status: HTTP_STATUS.badRequest }
-    );
+    return NextResponse.json({ error: parsed.error }, { status: HTTP_STATUS.badRequest });
   }
 
-  const page = await fetchCampusPeersPage(
-    auth.supabase,
-    auth.user.id,
-    parsed.params
-  );
+  const page = await fetchCampusPeersPage(auth.supabase, auth.user.id, parsed.params);
 
   if (page.errorMessage) {
     logError("api/peers", page.errorMessage);

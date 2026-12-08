@@ -33,17 +33,12 @@ function StarRow({
   emptyFillClass: string;
 }): ReactElement {
   return (
-    <div
-      className="flex items-center gap-0.5"
-      aria-label={`${rating} out of 5 stars`}
-    >
+    <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
       {STAR_SLOTS.map((star) => (
         <Star
           key={star}
           className={`h-4 w-4 stroke-[2] ${
-            star <= rating
-              ? "fill-mustard text-ink"
-              : `${emptyFillClass} text-ink/25`
+            star <= rating ? "fill-mustard text-ink" : `${emptyFillClass} text-ink/25`
           }`}
         />
       ))}
@@ -103,9 +98,7 @@ export function ProfileReviewsList({
 
             <StarRow
               rating={review.rating}
-              emptyFillClass={
-                showReviewerAvatar ? "fill-surface" : "fill-surface-muted"
-              }
+              emptyFillClass={showReviewerAvatar ? "fill-surface" : "fill-surface-muted"}
             />
           </div>
 

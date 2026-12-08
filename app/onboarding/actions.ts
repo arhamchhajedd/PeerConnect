@@ -17,6 +17,7 @@ import {
 } from "@/lib/validation/onboarding";
 import { requireAuthenticatedContext } from "@/services/auth-context";
 import {
+  buildPersonalProfileUpsert,
   readCollegeDetailsForm,
   readPersonalDetailsForm,
   uploadStudentIdCard,
@@ -69,20 +70,13 @@ export async function savePersonalDetailsAction(
     redirect("/login?next=/onboarding");
   }
 
-  const { data } = validation;
-  const fullName = `${data.firstName} ${data.lastName}`.trim();
-
-  const { error } = await supabase.from("profiles").upsert(
-    {
-      id: user.id, email: user.email.toLowerCase(),
-      first_name: data.firstName, last_name: data.lastName, full_name: fullName,
-      gender: data.gender, date_of_birth: data.dateOfBirth, phone: data.phone,
-      street_address: data.streetAddress, city: data.city, state: data.state,
-      postal_code: data.postalCode, address: data.formattedAddress,
-      onboarding_step: STEP_COLLEGE,
-    },
-    { onConflict: "id" }
-  );
+  const payload = buildPersonalProfileUpsert({
+    userId: user.id,
+    email: user.email,
+    data: validation.data,
+    onboardingStep: STEP_COLLEGE,
+  });
+  const { error } = await supabase.from("profiles").upsert(payload, { onConflict: "id" });
 
   if (error) {
     return {
@@ -142,8 +136,7 @@ export async function saveCollegeDetailsAction(
       message:
         "Could not upload your college ID card photo. Make sure migration 0003_structured_address_dob_and_id_card.sql has been run.",
       fieldErrors: {
-        idCardPhoto:
-          "Upload failed. Please try a JPG, PNG, or WebP under 5 MB.",
+        idCardPhoto: "Upload failed. Please try a JPG, PNG, or WebP under 5 MB.",
       },
     };
   }
@@ -209,9 +202,7 @@ export async function addSkillAction(input: {
       skill_type: validation.data.skillType,
       proficiency: validation.data.proficiency,
     })
-    .select(
-      "id, user_id, skill_name, category, skill_type, proficiency, created_at"
-    )
+    .select("id, user_id, skill_name, category, skill_type, proficiency, created_at")
     .single();
 
   if (error) {

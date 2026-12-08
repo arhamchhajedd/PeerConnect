@@ -98,28 +98,44 @@ function CollegeTextFields({
   return (
     <>
       <InputField
-        id="onboarding-campus-name" name="campusName" type="text"
-        label="College or university" autoComplete="off"
+        id="onboarding-campus-name"
+        name="campusName"
+        type="text"
+        label="College or university"
+        autoComplete="off"
         placeholder="Enter your college or university name"
         value={values.campusName}
         onChange={(e) => onChange("campusName", e.target.value)}
-        required disabled={isSaving} error={fieldErrors?.campusName}
+        required
+        disabled={isSaving}
+        error={fieldErrors?.campusName}
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <InputField
-          id="onboarding-department" name="department" type="text"
-          label="Department / Major" autoComplete="off"
-          placeholder="Enter your branch or major" value={values.department}
+          id="onboarding-department"
+          name="department"
+          type="text"
+          label="Department / Major"
+          autoComplete="off"
+          placeholder="Enter your branch or major"
+          value={values.department}
           onChange={(e) => onChange("department", e.target.value)}
-          required disabled={isSaving} error={fieldErrors?.department}
+          required
+          disabled={isSaving}
+          error={fieldErrors?.department}
         />
         <InputField
-          id="onboarding-student-id" name="studentId" type="text"
-          label="Student ID number (optional)" autoComplete="off"
-          placeholder="Enter your roll or ID number" value={values.studentId}
+          id="onboarding-student-id"
+          name="studentId"
+          type="text"
+          label="Student ID number (optional)"
+          autoComplete="off"
+          placeholder="Enter your roll or ID number"
+          value={values.studentId}
           onChange={(e) => onChange("studentId", e.target.value)}
-          disabled={isSaving} error={fieldErrors?.studentId}
+          disabled={isSaving}
+          error={fieldErrors?.studentId}
         />
       </div>
     </>
@@ -151,9 +167,13 @@ function BioTextareaField({
         </span>
       </div>
       <textarea
-        id="onboarding-bio" name="bio" rows={2} maxLength={MAX_BIO_LENGTH}
+        id="onboarding-bio"
+        name="bio"
+        rows={2}
+        maxLength={MAX_BIO_LENGTH}
         placeholder="Tell campus peers what you enjoy studying or how you like to swap sessions"
-        value={bio} onChange={(e) => onChange(e.target.value)}
+        value={bio}
+        onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className="w-full rounded-2xl border-2 border-ink bg-surface px-4 py-3 text-sm font-medium text-ink placeholder:text-muted-foreground/65 transition-all focus:shadow-[3px_3px_0_#141414] disabled:cursor-not-allowed disabled:opacity-55"
       />
@@ -195,29 +215,67 @@ export function CollegeDetailsStep({
           College &amp; student ID
         </h1>
         <p className="max-w-xl text-base font-medium text-muted-foreground">
-          PeerConnect is strictly campus-only. Add your college info and upload
-          a clear photo of your student ID card.
+          PeerConnect is strictly campus-only. Add your college info and upload a clear
+          photo of your student ID card.
         </p>
       </div>
 
       <form action={formAction} noValidate className="space-y-7">
         {state.status === "error" && state.message ? (
-          <div role="alert" className="rounded-2xl border-2 border-ink bg-coral-soft px-4 py-3 text-xs font-bold text-ink">
+          <div
+            role="alert"
+            className="rounded-2xl border-2 border-ink bg-coral-soft px-4 py-3 text-xs font-bold text-ink"
+          >
             {state.message}
           </div>
         ) : null}
 
-        <CollegeTextFields values={values} isSaving={isSaving} fieldErrors={state.fieldErrors} onChange={onChange} />
-        <YearOfStudyFieldset value={values.yearOfStudy} disabled={isSaving} error={state.fieldErrors?.yearOfStudy} onSelect={(val) => onChange("yearOfStudy", val)} />
-        <IdCardUploadField idPreviewUrl={idPreviewUrl} selectedFileName={selectedFileName} savedIdCardPath={savedIdCardPath} disabled={isSaving} error={state.fieldErrors?.idCardPhoto} onFileChange={onIdCardChange} />
-        <BioTextareaField bio={values.bio} disabled={isSaving} error={state.fieldErrors?.bio} onChange={(val) => onChange("bio", val)} />
+        <CollegeTextFields
+          values={values}
+          isSaving={isSaving}
+          fieldErrors={state.fieldErrors}
+          onChange={onChange}
+        />
+        <YearOfStudyFieldset
+          value={values.yearOfStudy}
+          disabled={isSaving}
+          error={state.fieldErrors?.yearOfStudy}
+          onSelect={(val) => onChange("yearOfStudy", val)}
+        />
+        <IdCardUploadField
+          idPreviewUrl={idPreviewUrl}
+          selectedFileName={selectedFileName}
+          savedIdCardPath={savedIdCardPath}
+          disabled={isSaving}
+          error={state.fieldErrors?.idCardPhoto}
+          onFileChange={onIdCardChange}
+        />
+        <BioTextareaField
+          bio={values.bio}
+          disabled={isSaving}
+          error={state.fieldErrors?.bio}
+          onChange={(val) => onChange("bio", val)}
+        />
 
         <div className="flex flex-col-reverse gap-3 border-t-2 border-ink/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <Button type="button" variant="secondary" size="lg" onClick={onBack} disabled={isSaving} className="w-full sm:w-auto">
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            onClick={onBack}
+            disabled={isSaving}
+            className="w-full sm:w-auto"
+          >
             <ArrowLeft className="h-4 w-4 stroke-[2.5]" />
             <span>Back</span>
           </Button>
-          <Button type="submit" size="lg" isLoading={isSaving} loadingText="Uploading & saving..." className="w-full sm:w-auto sm:min-w-[220px]">
+          <Button
+            type="submit"
+            size="lg"
+            isLoading={isSaving}
+            loadingText="Uploading & saving..."
+            className="w-full sm:w-auto sm:min-w-[220px]"
+          >
             <span>Continue to skills</span>
             <ArrowRight className="h-4 w-4 stroke-[2.5]" />
           </Button>

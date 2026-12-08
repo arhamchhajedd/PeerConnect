@@ -16,9 +16,8 @@ function FreeForeverCard(): ReactElement {
           Zero paid tutor paywalls
         </h3>
         <p className="mt-2.5 max-w-xl text-sm font-medium leading-relaxed text-white/90 sm:text-base">
-          Private tutors drain student budgets. On PeerConnect, teaching what
-          you already know is how you learn what you need—both sides win every
-          session.
+          Private tutors drain student budgets. On PeerConnect, teaching what you already
+          know is how you learn what you need—both sides win every session.
         </p>
       </div>
 
@@ -52,25 +51,19 @@ function ConsentChatCard(): ReactElement {
           <span className="inline-block rounded-full border-2 border-ink bg-lavender px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink">
             CONSENT-FIRST CHAT
           </span>
-          <MessageCircle
-            className="h-5 w-5 stroke-[2.5] text-ink"
-            aria-hidden="true"
-          />
+          <MessageCircle className="h-5 w-5 stroke-[2.5] text-ink" aria-hidden="true" />
         </div>
         <h3 className="mt-4 text-2xl font-extrabold tracking-[-0.02em]">
           No unsolicited DMs
         </h3>
         <p className="mt-2.5 text-sm font-medium leading-relaxed text-ink/85">
-          Real-time conversation windows stay locked until both students agree
-          to a swap. Decline a request and no chat channel ever opens.
+          Real-time conversation windows stay locked until both students agree to a swap.
+          Decline a request and no chat channel ever opens.
         </p>
       </div>
       <div className="mt-6 rounded-[18px] border-2 border-ink bg-surface px-4 py-3 text-xs font-extrabold text-ink shadow-[3px_3px_0_#141414]">
         <span className="inline-flex items-center gap-2">
-          <Lock
-            className="h-4 w-4 shrink-0 stroke-[2.5] text-teal"
-            aria-hidden="true"
-          />
+          <Lock className="h-4 w-4 shrink-0 stroke-[2.5] text-teal" aria-hidden="true" />
           Enforced by PostgreSQL Row Level Security
         </span>
       </div>
@@ -86,17 +79,14 @@ function SafetyControlsCard(): ReactElement {
           <span className="inline-block rounded-full border-2 border-ink bg-cream px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em] text-ink">
             SAFETY CONTROLS
           </span>
-          <ShieldCheck
-            className="h-5 w-5 stroke-[2.5] text-ink"
-            aria-hidden="true"
-          />
+          <ShieldCheck className="h-5 w-5 stroke-[2.5] text-ink" aria-hidden="true" />
         </div>
         <h3 className="mt-4 text-2xl font-extrabold tracking-[-0.02em]">
           Your campus, your comfort
         </h3>
         <p className="mt-2.5 text-sm font-medium leading-relaxed text-ink/90">
-          Switch between your own college or all campuses, and choose who
-          appears in your feed: Everyone, Female only, or Male only.
+          Switch between your own college or all campuses, and choose who appears in your
+          feed: Everyone, Female only, or Male only.
         </p>
       </div>
       <div className="mt-6 flex flex-wrap gap-2 text-xs font-extrabold">
@@ -125,9 +115,9 @@ function TrustPrivacyCard(): ReactElement {
           5-star campus profiles—zero personal PII exposed
         </h3>
         <p className="mt-2.5 max-w-xl text-sm font-medium leading-relaxed text-white/85 sm:text-base">
-          Inspect a peer&apos;s skills, average star rating, and written reviews
-          before accepting a swap. Your email, phone, DOB, address, and student
-          ID card are never shared with other students.
+          Inspect a peer&apos;s skills, average star rating, and written reviews before
+          accepting a swap. Your email, phone, DOB, address, and student ID card are never
+          shared with other students.
         </p>
       </div>
 
@@ -137,10 +127,7 @@ function TrustPrivacyCard(): ReactElement {
           Skills &amp; Department visible
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-white/25 bg-white/10 px-3.5 py-1.5 text-white">
-          <Star
-            className="h-3.5 w-3.5 fill-mustard text-mustard"
-            aria-hidden="true"
-          />
+          <Star className="h-3.5 w-3.5 fill-mustard text-mustard" aria-hidden="true" />
           Verified swap reviews
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-teal-soft px-3.5 py-1.5 text-ink">

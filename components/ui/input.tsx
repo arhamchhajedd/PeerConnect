@@ -24,8 +24,7 @@ export function InputField({
 }: InputFieldProps): ReactElement {
   const errorId = error ? `${id}-error` : undefined;
   const helperId = helperText ? `${id}-helper` : undefined;
-  const describedBy =
-    [errorId, helperId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [errorId, helperId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="flex flex-col gap-1.5">

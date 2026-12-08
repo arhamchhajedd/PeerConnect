@@ -102,9 +102,7 @@ function PublicReviewsSection({
             </span>
           </span>
         ) : (
-          <span className="text-xs font-bold text-muted-foreground">
-            No reviews yet
-          </span>
+          <span className="text-xs font-bold text-muted-foreground">No reviews yet</span>
         )}
       </div>
 
@@ -131,9 +129,7 @@ export function PublicProfileView({
   existingSwapId,
   existingSwapStatus,
 }: PublicProfileViewProps): ReactElement {
-  const [swapStatus, setSwapStatus] = useState<SwapStatus | null>(
-    existingSwapStatus
-  );
+  const [swapStatus, setSwapStatus] = useState<SwapStatus | null>(existingSwapStatus);
   const [limits, setLimits] = useState<SwapUsageLimits>(initialLimits);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -141,12 +137,8 @@ export function PublicProfileView({
     ? student.banner_theme
     : getDefaultBannerTheme(student.user_id);
   const preset = BANNER_PRESETS[bannerId];
-  const teachSkills = Array.isArray(student.teach_skills)
-    ? student.teach_skills
-    : [];
-  const learnSkills = Array.isArray(student.learn_skills)
-    ? student.learn_skills
-    : [];
+  const teachSkills = Array.isArray(student.teach_skills) ? student.teach_skills : [];
+  const learnSkills = Array.isArray(student.learn_skills) ? student.learn_skills : [];
   const reviews = Array.isArray(student.reviews) ? student.reviews : [];
   const reviewsCount = student.reviews_count ?? reviews.length;
   const avgRating = parseNumericRating(student.average_rating);

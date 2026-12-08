@@ -7,9 +7,10 @@
 import type { ReactElement } from "react";
 
 import type { ProfileUpdateState } from "@/app/profile/actions";
+import { GenderPillGroup } from "@/components/profile/gender-pill-group";
 import { InputField } from "@/components/ui/input";
 import { StickerSelect } from "@/components/ui/select";
-import { GENDER_OPTIONS, STATE_OPTIONS } from "@/lib/profile/constants";
+import { STATE_OPTIONS } from "@/lib/profile/constants";
 
 export interface ProfileFormValues {
   firstName: string;
@@ -32,51 +33,6 @@ export type ProfileFieldChangeHandler = <K extends keyof ProfileFormValues>(
   field: K,
   value: ProfileFormValues[K]
 ) => void;
-
-function GenderPillFieldset({
-  gender,
-  isSaving,
-  error,
-  onSelect,
-}: {
-  gender: string;
-  isSaving: boolean;
-  error?: string;
-  onSelect: (value: string) => void;
-}): ReactElement {
-  return (
-    <fieldset className="space-y-2">
-      <legend className="text-xs font-bold uppercase tracking-[0.06em] text-ink">
-        Gender
-      </legend>
-      <input type="hidden" name="gender" value={gender} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {GENDER_OPTIONS.map((option) => {
-          const isSelected = gender === option.value;
-          return (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={isSelected}
-              disabled={isSaving}
-              onClick={() => onSelect(option.value)}
-              className={`sticker-pill h-10 px-3 text-xs font-extrabold cursor-pointer ${
-                isSelected ? "bg-lavender text-ink" : "bg-surface text-ink"
-              }`}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-      {error ? (
-        <p role="alert" className="text-xs font-bold text-coral">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  );
-}
 
 export function PersonalFieldsSection({
   values,
@@ -122,9 +78,9 @@ export function PersonalFieldsSection({
         />
       </div>
 
-      <GenderPillFieldset
-        gender={values.gender}
-        isSaving={isSaving}
+      <GenderPillGroup
+        value={values.gender}
+        disabled={isSaving}
         error={fieldErrors?.gender}
         onSelect={(val) => onChange("gender", val)}
       />

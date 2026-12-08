@@ -19,7 +19,7 @@ PeerConnect connects to Supabase using `@supabase/supabase-js` and `@supabase/ss
 2. Open your Supabase Dashboard → **Project Settings** → **API** and set:
    - `NEXT_PUBLIC_SUPABASE_URL` — your project URL (`https://<project-ref>.supabase.co`)
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — your project's publishable key (`sb_publishable_...`)
-     *(Legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also accepted as a fallback, though the publishable key is recommended.)*
+     _(Legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also accepted as a fallback, though the publishable key is recommended.)_
 
 > Never place `service_role` or secret keys in any `NEXT_PUBLIC_*` variable or commit `.env.local`.
 
@@ -32,6 +32,7 @@ GET http://localhost:3000/api/health/supabase
 ```
 
 Expected response when connected:
+
 ```json
 {
   "status": "ok",

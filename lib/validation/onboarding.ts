@@ -50,9 +50,7 @@ export type {
 /**
  * Type guard verifying a preferred peer gender filter value.
  */
-export function isValidPreferredPeerGender(
-  value: unknown
-): value is PreferredPeerGender {
+export function isValidPreferredPeerGender(value: unknown): value is PreferredPeerGender {
   return (
     typeof value === "string" &&
     (VALID_PREFERRED_GENDERS as readonly string[]).includes(value)
@@ -127,17 +125,24 @@ export function validatePersonalDetails(
     return { success: false, fieldErrors };
   }
 
-  const formattedAddress =
-    `${streetAddress}, ${city}, ${state} ${postalCode}`.slice(
-      0,
-      ONBOARDING_LIMITS.addressFormattedMax
-    );
+  const formattedAddress = `${streetAddress}, ${city}, ${state} ${postalCode}`.slice(
+    0,
+    ONBOARDING_LIMITS.addressFormattedMax
+  );
 
   return {
     success: true,
     data: {
-      firstName, lastName, gender, dateOfBirth, phone,
-      streetAddress, city, state, postalCode, formattedAddress,
+      firstName,
+      lastName,
+      gender,
+      dateOfBirth,
+      phone,
+      streetAddress,
+      city,
+      state,
+      postalCode,
+      formattedAddress,
     },
   };
 }
@@ -146,10 +151,7 @@ export function validatePersonalDetails(
  * Validates college, department, academic year, optional student ID, and bio.
  */
 export function validateCollegeDetails(
-  raw: Record<
-    "campusName" | "department" | "yearOfStudy" | "studentId" | "bio",
-    unknown
-  >
+  raw: Record<"campusName" | "department" | "yearOfStudy" | "studentId" | "bio", unknown>
 ): OnboardingValidationResult<CollegeDetailsInput> {
   const fieldErrors: OnboardingFieldErrors = {};
   const campusName = cleanSingleLine(raw.campusName);
@@ -158,18 +160,26 @@ export function validateCollegeDetails(
   const studentId = cleanSingleLine(raw.studentId);
   const bio = cleanSingleLine(raw.bio);
 
-  setFieldError(fieldErrors, "campusName", validateBounds(campusName, {
-    min: ONBOARDING_LIMITS.campusMin,
-    max: ONBOARDING_LIMITS.campusMax,
-    emptyMsg: "College or university name is required.",
-    rangeMsg: "College name must be between 2 and 120 characters.",
-  }));
-  setFieldError(fieldErrors, "department", validateBounds(department, {
-    min: ONBOARDING_LIMITS.departmentMin,
-    max: ONBOARDING_LIMITS.departmentMax,
-    emptyMsg: "Department or major is required.",
-    rangeMsg: "Department must be between 2 and 100 characters.",
-  }));
+  setFieldError(
+    fieldErrors,
+    "campusName",
+    validateBounds(campusName, {
+      min: ONBOARDING_LIMITS.campusMin,
+      max: ONBOARDING_LIMITS.campusMax,
+      emptyMsg: "College or university name is required.",
+      rangeMsg: "College name must be between 2 and 120 characters.",
+    })
+  );
+  setFieldError(
+    fieldErrors,
+    "department",
+    validateBounds(department, {
+      min: ONBOARDING_LIMITS.departmentMin,
+      max: ONBOARDING_LIMITS.departmentMax,
+      emptyMsg: "Department or major is required.",
+      rangeMsg: "Department must be between 2 and 100 characters.",
+    })
+  );
 
   const parsedYear = validateAcademicMeta(fieldErrors, { yearRaw, studentId, bio });
 
@@ -180,8 +190,11 @@ export function validateCollegeDetails(
   return {
     success: true,
     data: {
-      campusName, department, yearOfStudy: parsedYear,
-      studentId: studentId || null, bio: bio || null,
+      campusName,
+      department,
+      yearOfStudy: parsedYear,
+      studentId: studentId || null,
+      bio: bio || null,
     },
   };
 }
@@ -245,8 +258,7 @@ export function validateSkillInput(raw: {
   );
 
   if (!VALID_SKILL_TYPES.includes(skillType)) {
-    fieldErrors.skillType =
-      "Select whether you want to teach or learn this skill.";
+    fieldErrors.skillType = "Select whether you want to teach or learn this skill.";
   }
   if (!VALID_PROFICIENCIES.includes(proficiency)) {
     fieldErrors.proficiency = "Select a valid proficiency level.";

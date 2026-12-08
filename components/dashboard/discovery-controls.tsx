@@ -57,10 +57,7 @@ export interface DiscoveryControlsProps {
   onSelectScope: (scope: CampusScope) => void;
   onSelectCategory: (category: DashboardCategoryFilter) => void;
   onClearPrefError: () => void;
-  onSelectPreferredGender: (
-    nextPref: PreferredPeerGender,
-    onDone: () => void
-  ) => void;
+  onSelectPreferredGender: (nextPref: PreferredPeerGender, onDone: () => void) => void;
 }
 
 function getCategoryPillClass(isActive: boolean, isLearningMode: boolean): string {
@@ -178,10 +175,7 @@ export function DiscoveryControls({
         />
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <ScopeToggle
-            selectedScope={selectedScope}
-            onSelectScope={onSelectScope}
-          />
+          <ScopeToggle selectedScope={selectedScope} onSelectScope={onSelectScope} />
           <SafetyPreferencesMenu
             preferredGender={preferredGender}
             prefError={prefError}
