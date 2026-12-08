@@ -61,7 +61,8 @@ Our goal is not merely to make features work — it is to ship a **secure, scala
 
 - Write clean, readable, modular, reusable code following **SOLID**, **DRY**, and **KISS**.
 - Avoid overengineering, unnecessary abstractions, and code duplication.
-- Enforce strict TypeScript everywhere. **Never use `any`** unless strictly unavoidable and explicitly justified.
+- Enforce strict TypeScript everywhere (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`). **Never use `any`** or `@ts-ignore`/`@ts-nocheck`.
+- Keep ESLint (`eslint --max-warnings 0`) and Prettier (`npm run format:check`) clean: complexity `≤ 10`, max nesting depth `≤ 3`, file length `≤ 300` lines, explicit return types on exports, and `logError()` in `lib/logger.ts` instead of direct `console.*` calls.
 - Use consistent naming conventions and keep business logic separate from UI components.
 - Implement explicit error handling with clear, user-safe messages.
 - Remove unused imports, variables, components, and dead code.

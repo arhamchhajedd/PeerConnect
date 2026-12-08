@@ -106,12 +106,14 @@ peerconnect/
 │   ├── opengraph-image.tsx      # Dynamic 1200x630 Open Graph / Twitter preview card
 │   ├── robots.ts & sitemap.ts   # SEO crawl rules and XML sitemap
 │   └── error.tsx / not-found.tsx / global-error.tsx
-├── components/                  # Feature & reusable UI sticker components
-├── lib/                         # Env validation, Supabase clients, validators, formatters
+├── components/                  # Feature & reusable UI sticker components (landing, onboarding, dashboard, profile, swaps, messages)
+├── hooks/                       # Custom React hooks for wizard, peer discovery, avatar cropping, skills & realtime chat
+├── lib/                         # Env validation, logger, Supabase clients, validators, formatters, profile & skill helpers
+├── services/                    # Server-side domain services (auth-context, peers, profile, swaps)
 ├── supabase/migrations/         # Sequential SQL migrations (0001 to 0014)
 ├── tests/                       # Unit tests (tests/unit) & HTTP integration tests (tests/integration)
-├── types/database.ts            # Strictly typed Supabase schema definitions
-├── docs/                        # Architecture, API, setup, security & testing guides
+├── types/                       # Synchronized Supabase schema types (database.ts) & shared domain contracts (domain.ts)
+├── docs/                        # Architecture, API, setup, security, testing & quality guides
 └── proxy.ts                     # Next.js 16 request proxy for Supabase session refresh
 ```
 
@@ -182,11 +184,14 @@ peerconnect/
 PeerConnect uses Node's built-in test runner (`node --test`) with zero extra test runner dependencies:
 
 ```bash
-# Run unit tests (15 tests across 3 suites)
+# Run unit tests (20 tests across 4 suites)
 npm test
 
 # Run unit tests with experimental coverage report
 npm run test:coverage
+
+# Run full local quality gate (format:check, lint, typecheck, test:coverage, build)
+npm run validate
 
 # Run live HTTP integration & security boundary tests (requires production server running)
 npm run build

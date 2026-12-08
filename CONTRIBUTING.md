@@ -24,7 +24,8 @@ Thank you for your interest in contributing to **PeerConnect**! Please read this
 
 ## 2. Engineering & Code Standards
 
-- **Strict TypeScript (`strict: true`):** Never introduce `any` unless strictly unavoidable and explicitly justified.
+- **Strict TypeScript (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`):** Never introduce `any`, `@ts-ignore`, or unjustified type assertions.
+- **Formatting & Lint Discipline:** All files follow `.prettierrc.json` and pass ESLint (`eslint --max-warnings 0`) with complexity (`≤ 10`), nesting (`≤ 3`), file size (`≤ 300` lines), and `no-console` (use `lib/logger.ts`) enforced. Husky + `lint-staged` run automatically on `git commit`.
 - **Server Components by Default:** Keep data fetching in Next.js 16 Server Components; add `"use client"` only for interactive UI.
 - **Next.js 16 Conventions:** Use `proxy.ts` (never deprecated `middleware.ts`), `PageProps<"/route">` / `LayoutProps<"/">`, and `next/image` for remote images.
 - **Real Data Only:** Never merge mock data, hardcoded user counts, or fake API responses into production paths.
@@ -44,14 +45,13 @@ Thank you for your interest in contributing to **PeerConnect**! Please read this
 
 ## 4. Verification Gate (Required Before Any PR / Commit)
 
-Run all four checks locally and ensure **zero errors and zero warnings**:
+Run the unified validation gate locally and ensure **zero errors and zero warnings**:
 
 ```bash
-npx tsc --noEmit
-npm run lint
-npm test
-npm run build
+npm run validate
 ```
+
+(`npm run validate` runs `format:check`, `lint`, `typecheck`, `test:coverage`, and `build`.)
 
 When touching routes, auth, or APIs, also run the live HTTP integration suite:
 
@@ -61,7 +61,7 @@ npm run start -- -p 3105
 TEST_BASE_URL=http://localhost:3105 npm run test:integration
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) automatically runs `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run build` on every push and pull request to `main`.
+GitHub Actions (`.github/workflows/ci.yml`) automatically runs `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:coverage`, and `npm run build` on every push and pull request to `main` and `quality/**`.
 
 ---
 

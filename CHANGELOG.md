@@ -7,6 +7,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Changed
+
+- **Code Quality & Modularization Pass (`quality/final-pass`):**
+  - Extracted server-side domain services into `services/` (`auth-context.ts`, `peers.ts`, `profile.ts`, `swaps.ts`) and shared domain contracts into `types/domain.ts`, keeping route handlers, Server Actions, and Server Components thin.
+  - Split oversized pages and feature components (`app/page.tsx`, `onboarding-wizard.tsx`, `peer-discovery-board.tsx`, `profile-view.tsx`, `avatar-editor-modal.tsx`, `public-profile-view.tsx`, `messages-workspace.tsx`, `swaps-board.tsx`, `request-swap-modal.tsx`) into cohesive UI sub-components and custom hooks (`hooks/`).
+  - Centralized shared validation (`lib/validation/common.ts`, `onboarding-fields.ts`), identity formatting (`lib/profile/identity.ts`), avatar cropping (`lib/profile/avatar-crop.ts`), peer feed helpers (`lib/skills/peer-feed.ts`), and structured error logging (`lib/logger.ts`).
+  - Enabled `noUncheckedIndexedAccess` and `noImplicitOverride` in `tsconfig.json`; enforced strict ESLint complexity/size/type rules (`eslint --max-warnings 0`), Prettier formatting (`.prettierrc.json`), Husky + `lint-staged` pre-commit checks, and `npm run validate` in CI.
+  - Expanded unit test coverage from 15 tests (3 suites) to 20 tests (4 suites).
+
+### Removed
+
+- Removed dead unused exports (`ALLOWED_ID_CARD_MIME_TYPES`, unreferenced internal helpers) and eliminated duplicated gender pill, avatar/skill, and error-logging boilerplate.
+
 ### Planned
 
 - Weighted reciprocal match scoring ("Mutual Match %") on the discovery board.
