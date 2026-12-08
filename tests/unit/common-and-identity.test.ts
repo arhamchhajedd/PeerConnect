@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { formatShortDate } from "../../lib/format/date.ts";
+import {
+  clampAvatarZoom,
+  clampCropOffset,
+  computeDisplayedDimensions,
+} from "../../lib/profile/avatar-crop.ts";
 import { getRandomOtherBannerTheme } from "../../lib/profile/banners.ts";
 import {
   getCampusName,
@@ -66,5 +71,23 @@ describe("shared validation & identity utilities", () => {
     assert.equal(inferSkillCategory("Origami"), "Other");
     assert.notEqual(getRandomOtherBannerTheme("sky"), "sky");
     assert.equal(formatShortDate("invalid-date"), "");
+  });
+
+  it("computes avatar crop dimensions, zoom bounds, and pan clamping accurately", () => {
+    assert.deepEqual(computeDisplayedDimensions(null, 1), {
+      width: 240,
+      height: 240,
+    });
+    assert.deepEqual(
+      computeDisplayedDimensions({ width: 480, height: 240 }, 1),
+      { width: 480, height: 240 }
+    );
+    assert.equal(clampAvatarZoom(0.2), 1);
+    assert.equal(clampAvatarZoom(5), 3);
+    assert.equal(clampAvatarZoom(1.556), 1.56);
+    assert.deepEqual(
+      clampCropOffset({ x: 500, y: -500 }, { width: 480, height: 240 }, 1),
+      { x: 120, y: 0 }
+    );
   });
 });
