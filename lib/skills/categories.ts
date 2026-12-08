@@ -1,4 +1,8 @@
-export const SKILL_CATEGORIES = [
+/**
+ * Skill category taxonomy, validation, and keyword-based category inference.
+ */
+
+const SKILL_CATEGORIES = [
   "Coding",
   "Maths",
   "English",
@@ -13,54 +17,71 @@ export const SKILL_CATEGORIES = [
 export type SkillCategory = (typeof SKILL_CATEGORIES)[number];
 export type DashboardCategoryFilter = "All" | SkillCategory;
 
+/** Category filter pills rendered on the peer discovery dashboard. */
 export const DASHBOARD_CATEGORIES: readonly DashboardCategoryFilter[] = [
   "All",
   ...SKILL_CATEGORIES,
 ];
 
+const CATEGORY_MATCHERS: readonly {
+  readonly category: SkillCategory;
+  readonly pattern: RegExp;
+}[] = [
+  {
+    category: "Coding",
+    pattern:
+      /(python|javascript|typescript|react|next|node|java|c\+\+|coding|programming|sql|web|app|data structure|algorithm|git|rust|go|html|css)/,
+  },
+  {
+    category: "Maths",
+    pattern:
+      /(math|calculus|algebra|geometry|statistic|probability|trigonometry|discrete)/,
+  },
+  {
+    category: "English",
+    pattern: /(english|writing|essay|grammar|literature|reading|ielts|toefl)/,
+  },
+  {
+    category: "Science",
+    pattern:
+      /(physics|chemistry|biology|science|electronics|mechanics|thermodynamics)/,
+  },
+  {
+    category: "Design",
+    pattern:
+      /(design|figma|ui|ux|photoshop|illustrator|video|editing|art|drawing)/,
+  },
+  {
+    category: "Communication",
+    pattern:
+      /(speaking|presentation|debate|interview|communication|leadership)/,
+  },
+  {
+    category: "Business",
+    pattern:
+      /(finance|accounting|marketing|economics|excel|business|management)/,
+  },
+  {
+    category: "Languages",
+    pattern:
+      /(hindi|spanish|french|german|japanese|korean|marathi|tamil|language)/,
+  },
+];
+
+/**
+ * Type guard checking whether a string is a recognized skill category.
+ */
 export function isValidSkillCategory(value: string): value is SkillCategory {
   return (SKILL_CATEGORIES as readonly string[]).includes(value);
 }
 
+/**
+ * Infers a skill category from a free-text skill name, defaulting to `"Other"`.
+ */
 export function inferSkillCategory(skillName: string): SkillCategory {
   const normalized = skillName.toLowerCase();
-
-  if (
-    /(python|javascript|typescript|react|next|node|java|c\+\+|coding|programming|sql|web|app|data structure|algorithm|git|rust|go|html|css)/.test(
-      normalized
-    )
-  ) {
-    return "Coding";
-  }
-  if (
-    /(math|calculus|algebra|geometry|statistic|probability|trigonometry|discrete)/.test(
-      normalized
-    )
-  ) {
-    return "Maths";
-  }
-  if (/(english|writing|essay|grammar|literature|reading|ielts|toefl)/.test(normalized)) {
-    return "English";
-  }
-  if (
-    /(physics|chemistry|biology|science|electronics|mechanics|thermodynamics)/.test(
-      normalized
-    )
-  ) {
-    return "Science";
-  }
-  if (/(design|figma|ui|ux|photoshop|illustrator|video|editing|art|drawing)/.test(normalized)) {
-    return "Design";
-  }
-  if (/(speaking|presentation|debate|interview|communication|leadership)/.test(normalized)) {
-    return "Communication";
-  }
-  if (/(finance|accounting|marketing|economics|excel|business|management)/.test(normalized)) {
-    return "Business";
-  }
-  if (/(hindi|spanish|french|german|japanese|korean|marathi|tamil|language)/.test(normalized)) {
-    return "Languages";
-  }
-
-  return "Other";
+  const match = CATEGORY_MATCHERS.find(({ pattern }) =>
+    pattern.test(normalized)
+  );
+  return match ? match.category : "Other";
 }

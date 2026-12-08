@@ -162,8 +162,10 @@ describe("swaps validation, limits, and peer normalization", () => {
     );
 
     assert.equal(result.length, 1);
-    assert.equal(result[0].user_id, USER_B);
-    assert.equal(result[0].skills.length, 2);
+    const firstPeer = result[0];
+    assert.ok(firstPeer);
+    assert.equal(firstPeer.user_id, USER_B);
+    assert.equal(firstPeer.skills.length, 2);
   });
 
   it("infers skill categories, validates banners, and formats dates deterministically", () => {

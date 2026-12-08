@@ -1,4 +1,17 @@
-export const BANNER_THEMES = ["sky", "pink", "peach", "mint", "lavender"] as const;
+/**
+ * Pastel gradient banner presets and deterministic theme selection for student profiles.
+ */
+
+const HASH_MULTIPLIER = 31;
+const DEFAULT_BANNER_THEME = "sky" as const;
+
+export const BANNER_THEMES = [
+  "sky",
+  "pink",
+  "peach",
+  "mint",
+  "lavender",
+] as const;
 
 export type BannerThemeId = (typeof BANNER_THEMES)[number];
 
@@ -59,6 +72,9 @@ export const BANNER_PRESETS: Record<BannerThemeId, BannerPreset> = {
   },
 };
 
+/**
+ * Type guard validating whether an unknown value is a supported banner theme ID.
+ */
 export function isValidBannerTheme(value: unknown): value is BannerThemeId {
   return (
     typeof value === "string" &&
@@ -72,12 +88,19 @@ export function isValidBannerTheme(value: unknown): value is BannerThemeId {
 export function getDefaultBannerTheme(seed: string): BannerThemeId {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+    hash = (hash * HASH_MULTIPLIER + seed.charCodeAt(i)) | 0;
   }
-  return BANNER_THEMES[Math.abs(hash) % BANNER_THEMES.length];
+  const index = Math.abs(hash) % BANNER_THEMES.length;
+  return BANNER_THEMES[index] ?? DEFAULT_BANNER_THEME;
 }
 
-export function getRandomOtherBannerTheme(current: BannerThemeId): BannerThemeId {
-  const candidates = BANNER_THEMES.filter((t) => t !== current);
-  return candidates[Math.floor(Math.random() * candidates.length)] ?? "sky";
+/**
+ * Returns a random banner theme different from the current selection.
+ */
+export function getRandomOtherBannerTheme(
+  current: BannerThemeId
+): BannerThemeId {
+  const candidates = BANNER_THEMES.filter((theme) => theme !== current);
+  const index = Math.floor(Math.random() * candidates.length);
+  return candidates[index] ?? DEFAULT_BANNER_THEME;
 }

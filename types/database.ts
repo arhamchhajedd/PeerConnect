@@ -1,26 +1,87 @@
+/**
+ * Supabase Database schema definitions.
+ * Keep strictly synchronized with SQL migrations under supabase/migrations/.
+ */
+
 import type { BannerThemeId } from "@/lib/profile/banners";
 import type { SkillCategory } from "@/lib/skills/categories";
+import type {
+  CampusPeerItem,
+  Gender,
+  PreferredPeerGender,
+  SkillProficiency,
+  SkillType,
+  StudentPublicProfile,
+  SwapRequestWithPeer,
+  SwapStatus,
+} from "@/types/domain";
 
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[];
+export type {
+  CampusPeerItem,
+  CampusPeerSkillTag,
+  Gender,
+  PreferredPeerGender,
+  ProfileReviewItem,
+  SkillProficiency,
+  SkillType,
+  StudentPublicProfile,
+  SwapMessage,
+  SwapRequestWithPeer,
+  SwapStatus,
+  SwapUsageLimits,
+} from "@/types/domain";
 
-export type SkillType = "teach" | "learn";
-export type SkillProficiency = "beginner" | "intermediate" | "advanced";
-export type Gender = "male" | "female" | "other" | "prefer_not_to_say";
-export type PreferredPeerGender = "all" | "male" | "female";
-export type SwapStatus =
-  | "pending"
-  | "accepted"
-  | "declined"
-  | "cancelled"
-  | "completed";
+// Using `type` aliases (not `interface`) is required so PostgREST GenericTable
+// recognizes implicit index signatures for Row / Insert / Update types.
+type ProfileRow = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  gender?: Gender | null;
+  preferred_peer_gender?: PreferredPeerGender;
+  date_of_birth: string | null;
+  phone: string | null;
+  address: string | null;
+  street_address: string | null;
+  city: string | null;
+  state: string | null;
+  postal_code: string | null;
+  campus_name: string | null;
+  department: string | null;
+  year_of_study: number | null;
+  student_id: string | null;
+  id_card_photo_path: string | null;
+  avatar_url?: string | null;
+  banner_theme?: BannerThemeId | null;
+  bio: string | null;
+  onboarding_completed: boolean;
+  onboarding_step: number;
+  created_at: string;
+  updated_at: string;
+};
 
-export interface SwapRequestWithPeer {
+type ProfileInsert = Pick<ProfileRow, "id" | "email"> &
+  Partial<Omit<ProfileRow, "id" | "email">>;
+
+type UserSkillRow = {
+  id: string;
+  user_id: string;
+  skill_name: string;
+  category: SkillCategory;
+  skill_type: SkillType;
+  proficiency: SkillProficiency;
+  created_at: string;
+};
+
+type UserSkillInsert = Pick<
+  UserSkillRow,
+  "user_id" | "skill_name" | "skill_type" | "proficiency"
+> &
+  Partial<Pick<UserSkillRow, "id" | "category" | "created_at">>;
+
+type SwapRequestRow = {
   id: string;
   requester_id: string;
   recipient_id: string;
@@ -29,209 +90,48 @@ export interface SwapRequestWithPeer {
   cover_letter: string | null;
   status: SwapStatus;
   created_at: string;
+  updated_at: string;
   responded_at: string | null;
-  peer_id: string;
-  peer_name: string;
-  peer_campus: string | null;
-  peer_department: string | null;
-  peer_year: number | null;
-  peer_avatar_url: string | null;
-  peer_has_id_card: boolean;
-  has_reviewed?: boolean;
-}
+};
 
-export interface ProfileReviewItem {
-  id: string;
-  rating: number;
-  review_text: string | null;
-  created_at: string;
-  reviewer_id: string;
-  reviewer_name: string;
-  reviewer_avatar_url: string | null;
-  offered_skill: string;
-  requested_skill: string;
-}
+type SwapRequestInsert = Pick<
+  SwapRequestRow,
+  "requester_id" | "recipient_id" | "offered_skill" | "requested_skill"
+> &
+  Partial<
+    Omit<
+      SwapRequestRow,
+      "requester_id" | "recipient_id" | "offered_skill" | "requested_skill"
+    >
+  >;
 
-export interface SwapMessage {
+type SwapMessageRow = {
   id: string;
   swap_id: string;
   sender_id: string;
   body: string;
   created_at: string;
-}
+};
 
-export interface StudentPublicProfile {
-  user_id: string;
-  display_name: string;
-  campus_name: string | null;
-  department: string | null;
-  year_of_study: number | null;
-  city: string | null;
-  bio: string | null;
-  avatar_url: string | null;
-  banner_theme: BannerThemeId | null;
-  has_id_card: boolean;
-  completed_swaps_count: number;
-  average_rating?: number | null;
-  reviews_count?: number;
-  reviews?: ProfileReviewItem[];
-  teach_skills: CampusPeerSkillTag[];
-  learn_skills: CampusPeerSkillTag[];
-  joined_at: string;
-}
+type SwapMessageInsert = Pick<
+  SwapMessageRow,
+  "swap_id" | "sender_id" | "body"
+> &
+  Partial<Pick<SwapMessageRow, "id" | "created_at">>;
 
-export interface SwapUsageLimits {
-  dailyUsed: number;
-  dailyLimit: number;
-  pendingUsed: number;
-  pendingLimit: number;
-  activeUsed: number;
-  activeLimit: number;
-}
-
-export interface CampusPeerSkillTag {
-  id: string;
-  skill_name: string;
-  category: SkillCategory;
-  proficiency: SkillProficiency;
-}
-
-export interface CampusPeerItem {
-  user_id: string;
-  display_name: string;
-  campus_name: string;
-  department: string | null;
-  year_of_study: number | null;
-  bio: string | null;
-  has_id_card: boolean;
-  avatar_url?: string | null;
-  skill_type: SkillType;
-  skills: CampusPeerSkillTag[];
-  latest_skill_at: string;
-}
-
-/**
- * Supabase Database schema types.
- * Keep this synchronized with SQL migrations under supabase/migrations/.
- */
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       profiles: {
-        Row: {
-          id: string;
-          email: string;
-          full_name: string | null;
-          first_name: string | null;
-          last_name: string | null;
-          gender?: Gender | null;
-          preferred_peer_gender?: PreferredPeerGender;
-          date_of_birth: string | null;
-          phone: string | null;
-          address: string | null;
-          street_address: string | null;
-          city: string | null;
-          state: string | null;
-          postal_code: string | null;
-          campus_name: string | null;
-          department: string | null;
-          year_of_study: number | null;
-          student_id: string | null;
-          id_card_photo_path: string | null;
-          avatar_url?: string | null;
-          banner_theme?: BannerThemeId | null;
-          bio: string | null;
-          onboarding_completed: boolean;
-          onboarding_step: number;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id: string;
-          email: string;
-          full_name?: string | null;
-          first_name?: string | null;
-          last_name?: string | null;
-          gender?: Gender | null;
-          preferred_peer_gender?: PreferredPeerGender;
-          date_of_birth?: string | null;
-          phone?: string | null;
-          address?: string | null;
-          street_address?: string | null;
-          city?: string | null;
-          state?: string | null;
-          postal_code?: string | null;
-          campus_name?: string | null;
-          department?: string | null;
-          year_of_study?: number | null;
-          student_id?: string | null;
-          id_card_photo_path?: string | null;
-          avatar_url?: string | null;
-          banner_theme?: BannerThemeId | null;
-          bio?: string | null;
-          onboarding_completed?: boolean;
-          onboarding_step?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          email?: string;
-          full_name?: string | null;
-          first_name?: string | null;
-          last_name?: string | null;
-          gender?: Gender | null;
-          preferred_peer_gender?: PreferredPeerGender;
-          date_of_birth?: string | null;
-          phone?: string | null;
-          address?: string | null;
-          street_address?: string | null;
-          city?: string | null;
-          state?: string | null;
-          postal_code?: string | null;
-          campus_name?: string | null;
-          department?: string | null;
-          year_of_study?: number | null;
-          student_id?: string | null;
-          id_card_photo_path?: string | null;
-          avatar_url?: string | null;
-          banner_theme?: BannerThemeId | null;
-          bio?: string | null;
-          onboarding_completed?: boolean;
-          onboarding_step?: number;
-          created_at?: string;
-          updated_at?: string;
-        };
+        Row: ProfileRow;
+        Insert: ProfileInsert;
+        Update: Partial<ProfileRow>;
         Relationships: [];
       };
       user_skills: {
-        Row: {
-          id: string;
-          user_id: string;
-          skill_name: string;
-          category: SkillCategory;
-          skill_type: SkillType;
-          proficiency: SkillProficiency;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id: string;
-          skill_name: string;
-          category?: SkillCategory;
-          skill_type: SkillType;
-          proficiency: SkillProficiency;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          skill_name?: string;
-          category?: SkillCategory;
-          skill_type?: SkillType;
-          proficiency?: SkillProficiency;
-          created_at?: string;
-        };
+        Row: UserSkillRow;
+        Insert: UserSkillInsert;
+        Update: Partial<UserSkillRow>;
         Relationships: [
           {
             foreignKeyName: "user_skills_user_id_fkey";
@@ -243,66 +143,15 @@ export interface Database {
         ];
       };
       swap_requests: {
-        Row: {
-          id: string;
-          requester_id: string;
-          recipient_id: string;
-          offered_skill: string;
-          requested_skill: string;
-          cover_letter: string | null;
-          status: SwapStatus;
-          created_at: string;
-          updated_at: string;
-          responded_at: string | null;
-        };
-        Insert: {
-          id?: string;
-          requester_id: string;
-          recipient_id: string;
-          offered_skill: string;
-          requested_skill: string;
-          cover_letter?: string | null;
-          status?: SwapStatus;
-          created_at?: string;
-          updated_at?: string;
-          responded_at?: string | null;
-        };
-        Update: {
-          id?: string;
-          requester_id?: string;
-          recipient_id?: string;
-          offered_skill?: string;
-          requested_skill?: string;
-          cover_letter?: string | null;
-          status?: SwapStatus;
-          created_at?: string;
-          updated_at?: string;
-          responded_at?: string | null;
-        };
+        Row: SwapRequestRow;
+        Insert: SwapRequestInsert;
+        Update: Partial<SwapRequestRow>;
         Relationships: [];
       };
       swap_messages: {
-        Row: {
-          id: string;
-          swap_id: string;
-          sender_id: string;
-          body: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          swap_id: string;
-          sender_id: string;
-          body: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          swap_id?: string;
-          sender_id?: string;
-          body?: string;
-          created_at?: string;
-        };
+        Row: SwapMessageRow;
+        Insert: SwapMessageInsert;
+        Update: Partial<SwapMessageRow>;
         Relationships: [
           {
             foreignKeyName: "swap_messages_swap_id_fkey";
@@ -364,7 +213,7 @@ export interface Database {
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
-}
+};
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type UserSkill = Database["public"]["Tables"]["user_skills"]["Row"];

@@ -1,3 +1,12 @@
+/**
+ * Server- and client-safe validation for login, signup, and post-auth redirects.
+ */
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_EMAIL_LENGTH = 254;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 128;
+
 export type AuthFieldErrors = Partial<
   Record<"email" | "password" | "confirmPassword", string>
 >;
@@ -16,12 +25,61 @@ export type ValidationResult<T> =
   | { success: true; data: T }
   | { success: false; fieldErrors: AuthFieldErrors };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
 function normalizeEmail(value: unknown): string {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
+function validateEmailAddress(
+  email: string,
+  allowedDomains: readonly string[] = []
+): string | undefined {
+  if (!email) {
+    return "Email address is required.";
+  }
+
+  if (email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) {
+    return "Enter a valid email address.";
+  }
+
+  if (allowedDomains.length === 0) {
+    return undefined;
+  }
+
+  const emailDomain = email.split("@")[1] ?? "";
+  const isAllowed = allowedDomains.some(
+    (domain) => emailDomain === domain || emailDomain.endsWith(`.${domain}`)
+  );
+
+  if (!isAllowed) {
+    return `Please use an approved campus email (${allowedDomains.join(", ")}).`;
+  }
+
+  return undefined;
+}
+
+function validateSignupPassword(password: string): string | undefined {
+  if (!password) {
+    return "Password is required.";
+  }
+
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`;
+  }
+
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return `Password must be ${MAX_PASSWORD_LENGTH} characters or fewer.`;
+  }
+
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return "Password must include at least one letter and one number.";
+  }
+
+  return undefined;
+}
+
+/**
+ * Validates and normalizes email/password credentials for login.
+ */
 export function validateLoginInput(raw: {
   email: unknown;
   password: unknown;
@@ -30,15 +88,14 @@ export function validateLoginInput(raw: {
   const email = normalizeEmail(raw.email);
   const password = typeof raw.password === "string" ? raw.password : "";
 
-  if (!email) {
-    fieldErrors.email = "Email address is required.";
-  } else if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
-    fieldErrors.email = "Enter a valid email address.";
+  const emailError = validateEmailAddress(email);
+  if (emailError) {
+    fieldErrors.email = emailError;
   }
 
   if (!password) {
     fieldErrors.password = "Password is required.";
-  } else if (password.length > 128) {
+  } else if (password.length > MAX_PASSWORD_LENGTH) {
     fieldErrors.password = "Password is too long.";
   }
 
@@ -49,6 +106,10 @@ export function validateLoginInput(raw: {
   return { success: true, data: { email, password } };
 }
 
+/**
+ * Validates signup email (with optional campus domain allowlist), strong password,
+ * and password confirmation.
+ */
 export function validateSignupInput(
   raw: {
     email: unknown;
@@ -58,34 +119,19 @@ export function validateSignupInput(
   allowedDomains: string[] = []
 ): ValidationResult<SignupInput> {
   const fieldErrors: AuthFieldErrors = {};
-
   const email = normalizeEmail(raw.email);
   const password = typeof raw.password === "string" ? raw.password : "";
   const confirmPassword =
     typeof raw.confirmPassword === "string" ? raw.confirmPassword : "";
 
-  if (!email) {
-    fieldErrors.email = "Email address is required.";
-  } else if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
-    fieldErrors.email = "Enter a valid email address.";
-  } else if (allowedDomains.length > 0) {
-    const emailDomain = email.split("@")[1] ?? "";
-    const isAllowed = allowedDomains.some(
-      (domain) => emailDomain === domain || emailDomain.endsWith(`.${domain}`)
-    );
-    if (!isAllowed) {
-      fieldErrors.email = `Please use an approved campus email (${allowedDomains.join(", ")}).`;
-    }
+  const emailError = validateEmailAddress(email, allowedDomains);
+  if (emailError) {
+    fieldErrors.email = emailError;
   }
 
-  if (!password) {
-    fieldErrors.password = "Password is required.";
-  } else if (password.length < 8) {
-    fieldErrors.password = "Password must be at least 8 characters long.";
-  } else if (password.length > 128) {
-    fieldErrors.password = "Password must be 128 characters or fewer.";
-  } else if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-    fieldErrors.password = "Password must include at least one letter and one number.";
+  const passwordError = validateSignupPassword(password);
+  if (passwordError) {
+    fieldErrors.password = passwordError;
   }
 
   if (!confirmPassword) {
@@ -98,10 +144,7 @@ export function validateSignupInput(
     return { success: false, fieldErrors };
   }
 
-  return {
-    success: true,
-    data: { email, password },
-  };
+  return { success: true, data: { email, password } };
 }
 
 /**
@@ -115,7 +158,11 @@ export function sanitizeRedirectPath(
     return fallback;
   }
   const trimmed = nextPath.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\")
+  ) {
     return fallback;
   }
   return trimmed;

@@ -1,18 +1,44 @@
+/**
+ * Centralized, validated environment variable access for PeerConnect.
+ * Never place secret or service-role keys in NEXT_PUBLIC_* variables.
+ */
+
+const DEFAULT_SITE_URL = "http://localhost:3000";
+
 export interface SupabasePublicEnv {
   url: string;
   publishableKey: string;
 }
 
-/**
- * Reads and validates the public Supabase environment variables.
- * Never place secret or service-role keys in NEXT_PUBLIC_* variables.
- */
-export function getSupabasePublicEnv(): SupabasePublicEnv {
+function readRawSupabaseEnv(): { url?: string; publishableKey?: string } {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const publishableKey = (
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   )?.trim();
+
+  return { url, publishableKey };
+}
+
+function parseHttpOrigin(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.origin;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads and validates the public Supabase environment variables.
+ *
+ * @throws {Error} When required URL or publishable key values are missing or invalid.
+ */
+export function getSupabasePublicEnv(): SupabasePublicEnv {
+  const { url, publishableKey } = readRawSupabaseEnv();
 
   if (!url) {
     throw new Error(
@@ -20,18 +46,10 @@ export function getSupabasePublicEnv(): SupabasePublicEnv {
     );
   }
 
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(url);
-  } catch {
+  const origin = parseHttpOrigin(url);
+  if (!origin) {
     throw new Error(
-      "Invalid environment variable: NEXT_PUBLIC_SUPABASE_URL must be a valid URL."
-    );
-  }
-
-  if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
-    throw new Error(
-      "Invalid environment variable: NEXT_PUBLIC_SUPABASE_URL must use http or https."
+      "Invalid environment variable: NEXT_PUBLIC_SUPABASE_URL must be a valid http or https URL."
     );
   }
 
@@ -41,22 +59,15 @@ export function getSupabasePublicEnv(): SupabasePublicEnv {
     );
   }
 
-  return {
-    url: parsedUrl.origin,
-    publishableKey,
-  };
+  return { url: origin, publishableKey };
 }
 
 /**
  * Non-throwing check for whether public Supabase environment variables are present.
  */
 export function hasSupabasePublicEnv(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = (
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  )?.trim();
-  return Boolean(url && key);
+  const { url, publishableKey } = readRawSupabaseEnv();
+  return Boolean(url && publishableKey);
 }
 
 /**
@@ -65,17 +76,10 @@ export function hasSupabasePublicEnv(): boolean {
 export function getSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (!raw) {
-    return "http://localhost:3000";
+    return DEFAULT_SITE_URL;
   }
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return parsed.origin;
-    }
-  } catch {
-    // Fall through to safe default
-  }
-  return "http://localhost:3000";
+
+  return parseHttpOrigin(raw) ?? DEFAULT_SITE_URL;
 }
 
 /**
@@ -87,6 +91,7 @@ export function getAllowedCampusDomains(): string[] {
   if (!raw) {
     return [];
   }
+
   return raw
     .split(",")
     .map((domain) => domain.trim().toLowerCase().replace(/^@/, ""))
