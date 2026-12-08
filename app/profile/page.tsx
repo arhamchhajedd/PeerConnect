@@ -1,5 +1,10 @@
+/**
+ * Personal profile studio page (`/profile`).
+ */
+
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import type { ReactElement } from "react";
 
 import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { ProfileView } from "@/components/profile/profile-view";
@@ -8,9 +13,19 @@ import {
   isValidBannerTheme,
   type BannerThemeId,
 } from "@/lib/profile/banners";
-import { createClient } from "@/lib/supabase/server";
+import {
+  getCampusName,
+  getDisplayName,
+  getProfileInitials,
+} from "@/lib/profile/identity";
+import {
+  countIncomingPendingSwaps,
+  loadFullProfile,
+  loadUserSkills,
+  requireAuthenticatedContext,
+} from "@/services/auth-context";
 import type {
-  Profile,
+  ProfileReviewItem,
   StudentPublicProfile,
   SwapRequestWithPeer,
 } from "@/types/database";
@@ -18,88 +33,54 @@ import type {
 export const metadata: Metadata = {
   title: "Profile",
   description: "View and edit your PeerConnect campus profile.",
-  robots: {
-    index: false,
-    follow: false,
-  },
+  robots: { index: false, follow: false },
 };
 
-export default async function ProfilePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect("/login?next=/profile");
+function parseReviewSummary(publicMeta: StudentPublicProfile | null): {
+  averageRating: number | null;
+  reviewsCount: number;
+  reviews: ProfileReviewItem[];
+} {
+  let averageRating: number | null = null;
+  if (typeof publicMeta?.average_rating === "number") {
+    averageRating = publicMeta.average_rating;
+  } else if (publicMeta?.average_rating) {
+    averageRating = Number(publicMeta.average_rating);
   }
 
-  // Try fetching with banner_theme & avatar_url; fall back gracefully if 0006/0008 aren't applied yet.
-  let profile: Profile | null = null;
-  const { data: fullProfile, error: fullError } = await supabase
-    .from("profiles")
-    .select(
-      "id, email, full_name, first_name, last_name, gender, preferred_peer_gender, date_of_birth, phone, address, street_address, city, state, postal_code, campus_name, department, year_of_study, student_id, id_card_photo_path, avatar_url, banner_theme, bio, onboarding_completed, onboarding_step, created_at, updated_at"
-    )
-    .eq("id", user.id)
-    .maybeSingle();
+  return {
+    averageRating,
+    reviewsCount: publicMeta?.reviews_count ?? 0,
+    reviews: Array.isArray(publicMeta?.reviews) ? publicMeta.reviews : [],
+  };
+}
 
-  if (!fullError && fullProfile) {
-    profile = fullProfile as Profile;
-  } else {
-    const { data: fallbackProfile } = await supabase
-      .from("profiles")
-      .select(
-        "id, email, full_name, first_name, last_name, date_of_birth, phone, address, street_address, city, state, postal_code, campus_name, department, year_of_study, student_id, id_card_photo_path, bio, onboarding_completed, onboarding_step, created_at, updated_at"
-      )
-      .eq("id", user.id)
-      .maybeSingle();
-    profile = (fallbackProfile as Profile | null) ?? null;
-  }
+/**
+ * Loads the authenticated student's editable profile, skills, banner theme, and received reviews.
+ */
+export default async function ProfilePage(): Promise<ReactElement> {
+  const { supabase, user } = await requireAuthenticatedContext("/profile");
+  const profile = await loadFullProfile(supabase, user.id);
 
   if (!profile || !profile.onboarding_completed) {
     redirect("/onboarding");
   }
 
-  const [{ data: skills }, { data: publicRows }, { data: swapsRows }] =
-    await Promise.all([
-      supabase
-        .from("user_skills")
-        .select(
-          "id, user_id, skill_name, category, skill_type, proficiency, created_at"
-        )
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: true }),
-      supabase.rpc("get_student_public_profile", { p_user_id: user.id }),
-      supabase.rpc("list_my_swaps"),
-    ]);
+  const [skills, { data: publicRows }, { data: swapsRows }] = await Promise.all([
+    loadUserSkills(supabase, user.id),
+    supabase.rpc("get_student_public_profile", { p_user_id: user.id }),
+    supabase.rpc("list_my_swaps"),
+  ]);
 
-  const incomingCount = ((swapsRows ?? []) as SwapRequestWithPeer[]).filter(
-    (s) => s.recipient_id === user.id && s.status === "pending"
-  ).length;
-
+  const incomingCount = countIncomingPendingSwaps(
+    (swapsRows ?? []) as SwapRequestWithPeer[],
+    user.id
+  );
   const publicMeta = ((publicRows ?? []) as StudentPublicProfile[])[0] ?? null;
-  const averageRating =
-    typeof publicMeta?.average_rating === "number"
-      ? publicMeta.average_rating
-      : publicMeta?.average_rating
-        ? Number(publicMeta.average_rating)
-        : null;
-  const reviewsCount = publicMeta?.reviews_count ?? 0;
-  const reviews = Array.isArray(publicMeta?.reviews) ? publicMeta.reviews : [];
+  const { averageRating, reviewsCount, reviews } =
+    parseReviewSummary(publicMeta);
 
-  const displayName =
-    profile.full_name ??
-    ([profile.first_name, profile.last_name].filter(Boolean).join(" ") ||
-      "Student");
-  const initials =
-    [profile.first_name?.[0], profile.last_name?.[0]]
-      .filter(Boolean)
-      .join("")
-      .toUpperCase() || displayName.slice(0, 2).toUpperCase();
-  const campusName = profile.campus_name ?? "Your Campus";
-
+  const displayName = getDisplayName(profile);
   const initialBanner: BannerThemeId = isValidBannerTheme(profile.banner_theme)
     ? profile.banner_theme
     : getDefaultBannerTheme(user.id);
@@ -108,8 +89,8 @@ export default async function ProfilePage() {
     <div className="flex min-h-screen flex-col pb-16">
       <DashboardHeader
         displayName={displayName}
-        campusName={campusName}
-        initials={initials}
+        campusName={getCampusName(profile.campus_name)}
+        initials={getProfileInitials(profile, displayName)}
         avatarUrl={profile.avatar_url ?? null}
         activeTab="profile"
         incomingSwapsCount={incomingCount}
@@ -121,7 +102,7 @@ export default async function ProfilePage() {
       >
         <ProfileView
           profile={profile}
-          initialSkills={skills ?? []}
+          initialSkills={skills}
           initialBanner={initialBanner}
           averageRating={averageRating}
           reviewsCount={reviewsCount}

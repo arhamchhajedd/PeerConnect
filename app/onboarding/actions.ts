@@ -1,10 +1,13 @@
 "use server";
 
+/**
+ * Onboarding and skill-management Server Actions.
+ */
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { inferSkillCategory, isValidSkillCategory } from "@/lib/skills/categories";
-import { createClient } from "@/lib/supabase/server";
 import {
   validateCollegeDetails,
   validateIdCardFile,
@@ -12,7 +15,17 @@ import {
   validateSkillInput,
   type OnboardingFieldErrors,
 } from "@/lib/validation/onboarding";
+import { requireAuthenticatedContext } from "@/services/auth-context";
+import {
+  readCollegeDetailsForm,
+  readPersonalDetailsForm,
+  uploadStudentIdCard,
+} from "@/services/profile";
 import type { UserSkill } from "@/types/database";
+
+const STEP_COLLEGE = 2;
+const STEP_SKILLS = 3;
+const PG_UNIQUE_VIOLATION = "23505";
 
 export interface OnboardingActionState {
   status: "idle" | "error" | "success";
@@ -29,22 +42,20 @@ export interface SkillMutationResult {
   skill?: UserSkill;
 }
 
+function revalidateSkillViews(): void {
+  revalidatePath("/onboarding");
+  revalidatePath("/profile");
+  revalidatePath("/dashboard");
+}
+
+/**
+ * Validates and saves Step 1 personal details, advancing onboarding to Step 2.
+ */
 export async function savePersonalDetailsAction(
   _prevState: OnboardingActionState,
   formData: FormData
 ): Promise<OnboardingActionState> {
-  const validation = validatePersonalDetails({
-    firstName: formData.get("firstName"),
-    lastName: formData.get("lastName"),
-    gender: formData.get("gender"),
-    dateOfBirth: formData.get("dateOfBirth"),
-    phone: formData.get("phone"),
-    streetAddress: formData.get("streetAddress"),
-    city: formData.get("city"),
-    state: formData.get("state"),
-    postalCode: formData.get("postalCode"),
-  });
-
+  const validation = validatePersonalDetails(readPersonalDetailsForm(formData));
   if (!validation.success) {
     return {
       status: "error",
@@ -53,34 +64,30 @@ export async function savePersonalDetailsAction(
     };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user || !user.email) {
+  const { supabase, user } = await requireAuthenticatedContext("/onboarding");
+  if (!user.email) {
     redirect("/login?next=/onboarding");
   }
 
-  const fullName = `${validation.data.firstName} ${validation.data.lastName}`.trim();
+  const { data } = validation;
+  const fullName = `${data.firstName} ${data.lastName}`.trim();
 
   const { error } = await supabase.from("profiles").upsert(
     {
       id: user.id,
       email: user.email.toLowerCase(),
-      first_name: validation.data.firstName,
-      last_name: validation.data.lastName,
+      first_name: data.firstName,
+      last_name: data.lastName,
       full_name: fullName,
-      gender: validation.data.gender,
-      date_of_birth: validation.data.dateOfBirth,
-      phone: validation.data.phone,
-      street_address: validation.data.streetAddress,
-      city: validation.data.city,
-      state: validation.data.state,
-      postal_code: validation.data.postalCode,
-      address: validation.data.formattedAddress,
-      onboarding_step: 2,
+      gender: data.gender,
+      date_of_birth: data.dateOfBirth,
+      phone: data.phone,
+      street_address: data.streetAddress,
+      city: data.city,
+      state: data.state,
+      postal_code: data.postalCode,
+      address: data.formattedAddress,
+      onboarding_step: STEP_COLLEGE,
     },
     { onConflict: "id" }
   );
@@ -94,30 +101,19 @@ export async function savePersonalDetailsAction(
   }
 
   revalidatePath("/onboarding");
-  return { status: "success", nextStep: 2 };
+  return { status: "success", nextStep: STEP_COLLEGE };
 }
 
+/**
+ * Validates Step 2 college details, uploads private student ID photo if provided,
+ * and advances onboarding to Step 3.
+ */
 export async function saveCollegeDetailsAction(
   _prevState: OnboardingActionState,
   formData: FormData
 ): Promise<OnboardingActionState> {
-  const validation = validateCollegeDetails({
-    campusName: formData.get("campusName"),
-    department: formData.get("department"),
-    yearOfStudy: formData.get("yearOfStudy"),
-    studentId: formData.get("studentId"),
-    bio: formData.get("bio"),
-  });
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect("/login?next=/onboarding");
-  }
+  const validation = validateCollegeDetails(readCollegeDetailsForm(formData));
+  const { supabase, user } = await requireAuthenticatedContext("/onboarding");
 
   const { data: existingProfile } = await supabase
     .from("profiles")
@@ -127,45 +123,37 @@ export async function saveCollegeDetailsAction(
 
   const rawFile = formData.get("idCardPhoto");
   const file = rawFile instanceof File ? rawFile : null;
-  const hasExistingIdCard = Boolean(existingProfile?.id_card_photo_path);
-  const fileCheck = validateIdCardFile(file, hasExistingIdCard);
+  const existingPath = existingProfile?.id_card_photo_path ?? null;
+  const fileCheck = validateIdCardFile(file, Boolean(existingPath));
 
   if (!validation.success || !fileCheck.valid) {
-    const fieldErrors: OnboardingFieldErrors = {
-      ...(validation.success ? {} : validation.fieldErrors),
-      ...(!fileCheck.valid ? { idCardPhoto: fileCheck.error } : {}),
-    };
     return {
       status: "error",
       message: "Please fix the highlighted fields.",
-      fieldErrors,
+      fieldErrors: {
+        ...(validation.success ? {} : validation.fieldErrors),
+        ...(!fileCheck.valid ? { idCardPhoto: fileCheck.error } : {}),
+      },
     };
   }
 
-  let idCardPhotoPath = existingProfile?.id_card_photo_path ?? null;
-
-  if (file && file.size > 0 && fileCheck.extension) {
-    const objectPath = `${user.id}/id-card.${fileCheck.extension}`;
-    const arrayBuffer = await file.arrayBuffer();
-    const { error: uploadError } = await supabase.storage
-      .from("student-id-cards")
-      .upload(objectPath, arrayBuffer, {
-        contentType: file.type,
-        upsert: true,
-      });
-
-    if (uploadError) {
-      return {
-        status: "error",
-        message:
-          "Could not upload your college ID card photo. Make sure migration 0003_structured_address_dob_and_id_card.sql has been run.",
-        fieldErrors: {
-          idCardPhoto: "Upload failed. Please try a JPG, PNG, or WebP under 5 MB.",
-        },
-      };
-    }
-
-    idCardPhotoPath = objectPath;
+  const uploaded = await uploadStudentIdCard(
+    supabase,
+    user.id,
+    file,
+    fileCheck.extension,
+    existingPath
+  );
+  if (!uploaded.ok) {
+    return {
+      status: "error",
+      message:
+        "Could not upload your college ID card photo. Make sure migration 0003_structured_address_dob_and_id_card.sql has been run.",
+      fieldErrors: {
+        idCardPhoto:
+          "Upload failed. Please try a JPG, PNG, or WebP under 5 MB.",
+      },
+    };
   }
 
   const { error } = await supabase
@@ -175,9 +163,9 @@ export async function saveCollegeDetailsAction(
       department: validation.data.department,
       year_of_study: validation.data.yearOfStudy,
       student_id: validation.data.studentId,
-      id_card_photo_path: idCardPhotoPath,
+      id_card_photo_path: uploaded.path,
       bio: validation.data.bio,
-      onboarding_step: 3,
+      onboarding_step: STEP_SKILLS,
     })
     .eq("id", user.id);
 
@@ -189,9 +177,16 @@ export async function saveCollegeDetailsAction(
   }
 
   revalidatePath("/onboarding");
-  return { status: "success", nextStep: 3, idCardPhotoPath };
+  return {
+    status: "success",
+    nextStep: STEP_SKILLS,
+    idCardPhotoPath: uploaded.path,
+  };
 }
 
+/**
+ * Adds a validated teach or learn skill for the authenticated student.
+ */
 export async function addSkillAction(input: {
   skillName: string;
   skillType: string;
@@ -199,7 +194,6 @@ export async function addSkillAction(input: {
   category?: string;
 }): Promise<SkillMutationResult> {
   const validation = validateSkillInput(input);
-
   if (!validation.success) {
     return {
       status: "error",
@@ -208,16 +202,7 @@ export async function addSkillAction(input: {
     };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect("/login?next=/onboarding");
-  }
-
+  const { supabase, user } = await requireAuthenticatedContext("/onboarding");
   const resolvedCategory =
     input.category && isValidSkillCategory(input.category)
       ? input.category
@@ -238,24 +223,20 @@ export async function addSkillAction(input: {
     .single();
 
   if (error) {
-    if (error.code === "23505") {
-      return {
-        status: "error",
-        message: "You already added that skill under this category.",
-      };
-    }
-    return {
-      status: "error",
-      message: "Could not add skill right now. Please try again.",
-    };
+    const message =
+      error.code === PG_UNIQUE_VIOLATION
+        ? "You already added that skill under this category."
+        : "Could not add skill right now. Please try again.";
+    return { status: "error", message };
   }
 
-  revalidatePath("/onboarding");
-  revalidatePath("/profile");
-  revalidatePath("/dashboard");
+  revalidateSkillViews();
   return { status: "success", skill: data };
 }
 
+/**
+ * Removes a skill owned by the authenticated student.
+ */
 export async function removeSkillAction(
   skillId: string
 ): Promise<{ status: "error" | "success"; message?: string }> {
@@ -264,16 +245,7 @@ export async function removeSkillAction(
     return { status: "error", message: "Invalid skill ID." };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect("/login?next=/onboarding");
-  }
-
+  const { supabase, user } = await requireAuthenticatedContext("/onboarding");
   const { error } = await supabase
     .from("user_skills")
     .delete()
@@ -284,23 +256,16 @@ export async function removeSkillAction(
     return { status: "error", message: "Could not remove skill." };
   }
 
-  revalidatePath("/onboarding");
-  revalidatePath("/profile");
-  revalidatePath("/dashboard");
+  revalidateSkillViews();
   return { status: "success" };
 }
 
+/**
+ * Verifies the student has at least one teach and one learn skill, marks onboarding
+ * complete, and redirects to `/dashboard`.
+ */
 export async function completeOnboardingAction(): Promise<OnboardingActionState> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect("/login?next=/onboarding");
-  }
-
+  const { supabase, user } = await requireAuthenticatedContext("/onboarding");
   const { data: skills, error: skillsError } = await supabase
     .from("user_skills")
     .select("skill_type")
@@ -313,8 +278,9 @@ export async function completeOnboardingAction(): Promise<OnboardingActionState>
     };
   }
 
-  const hasTeach = (skills ?? []).some((s) => s.skill_type === "teach");
-  const hasLearn = (skills ?? []).some((s) => s.skill_type === "learn");
+  const rows = skills ?? [];
+  const hasTeach = rows.some((skill) => skill.skill_type === "teach");
+  const hasLearn = rows.some((skill) => skill.skill_type === "learn");
 
   if (!hasTeach || !hasLearn) {
     return {
@@ -326,10 +292,7 @@ export async function completeOnboardingAction(): Promise<OnboardingActionState>
 
   const { error: updateError } = await supabase
     .from("profiles")
-    .update({
-      onboarding_completed: true,
-      onboarding_step: 3,
-    })
+    .update({ onboarding_completed: true, onboarding_step: STEP_SKILLS })
     .eq("id", user.id);
 
   if (updateError) {

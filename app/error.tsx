@@ -1,17 +1,26 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect } from "react";
+/**
+ * Segment-level error boundary with recovery controls.
+ */
+
 import { AlertTriangle, Home, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { useEffect, type ReactElement } from "react";
+
+import { logError } from "@/lib/logger";
 
 interface ErrorPageProps {
   error: Error & { digest?: string };
   reset: () => void;
 }
 
-export default function ErrorPage({ error, reset }: ErrorPageProps) {
+/**
+ * Renders a branded fallback UI when an unexpected runtime error occurs.
+ */
+export default function ErrorPage({ error, reset }: ErrorPageProps): ReactElement {
   useEffect(() => {
-    console.error("[app/error]", error.digest ?? "unexpected_error");
+    logError("app/error", error.digest ?? "unexpected_error");
   }, [error]);
 
   return (

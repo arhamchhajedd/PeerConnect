@@ -1,94 +1,60 @@
+/**
+ * Authenticated paginated peer discovery endpoint (`GET /api/peers`).
+ */
+
 import { NextResponse, type NextRequest } from "next/server";
 
-import {
-  isValidSkillCategory,
-  type DashboardCategoryFilter,
-} from "@/lib/skills/categories";
-import { normalizeCampusPeers } from "@/lib/skills/normalize-peers";
-import { createClient } from "@/lib/supabase/server";
-import type { SkillType } from "@/types/database";
+import { logError } from "@/lib/logger";
+import { getAuthenticatedContext } from "@/services/auth-context";
+import { fetchCampusPeersPage, parsePeersQueryParams } from "@/services/peers";
 
-const DEFAULT_LIMIT = 10;
-const MAX_LIMIT = 20;
+const HTTP_STATUS = {
+  ok: 200,
+  badRequest: 400,
+  unauthorized: 401,
+  internalError: 500,
+} as const;
 
-export async function GET(request: NextRequest) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+/**
+ * Returns a paginated slice of deduplicated campus peers for the authenticated student.
+ */
+export async function GET(request: NextRequest): Promise<NextResponse> {
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
     return NextResponse.json(
       { error: "Authentication required." },
-      { status: 401 }
+      { status: HTTP_STATUS.unauthorized }
     );
   }
 
-  const { searchParams } = new URL(request.url);
-  const rawType = searchParams.get("type")?.trim() ?? "";
-  const rawCategory = searchParams.get("category")?.trim() ?? "All";
-  const rawScope = searchParams.get("scope")?.trim() ?? "all";
-  const rawOffset = Number(searchParams.get("offset") ?? "0");
-  const rawLimit = Number(searchParams.get("limit") ?? String(DEFAULT_LIMIT));
-
-  if (rawType !== "teach" && rawType !== "learn") {
+  const parsed = parsePeersQueryParams(new URL(request.url).searchParams);
+  if (!parsed.ok) {
     return NextResponse.json(
-      { error: "Invalid type parameter. Expected 'teach' or 'learn'." },
-      { status: 400 }
+      { error: parsed.error },
+      { status: HTTP_STATUS.badRequest }
     );
   }
 
-  const category: DashboardCategoryFilter =
-    rawCategory === "All" || isValidSkillCategory(rawCategory)
-      ? rawCategory
-      : "All";
-  const scope: "campus" | "all" = rawScope === "campus" ? "campus" : "all";
+  const page = await fetchCampusPeersPage(
+    auth.supabase,
+    auth.user.id,
+    parsed.params
+  );
 
-  const offset = Number.isInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
-  const limit =
-    Number.isInteger(rawLimit) && rawLimit >= 1
-      ? Math.min(rawLimit, MAX_LIMIT)
-      : DEFAULT_LIMIT;
-
-  // Try calling 0007 signature (with p_scope); fall back to 4-arg signature if 0007 isn't applied yet.
-  let rpcResult = await supabase.rpc("list_campus_peers", {
-    p_skill_type: rawType as SkillType,
-    p_category: category === "All" ? null : category,
-    p_limit: limit + 1,
-    p_offset: offset,
-    p_scope: scope,
-  });
-
-  if (rpcResult.error && rpcResult.error.code === "PGRST202") {
-    rpcResult = await supabase.rpc("list_campus_peers", {
-      p_skill_type: rawType as SkillType,
-      p_category: category === "All" ? null : category,
-      p_limit: limit + 1,
-      p_offset: offset,
-    });
-  }
-
-  if (rpcResult.error) {
-    console.error("[api/peers]", rpcResult.error.message);
+  if (page.errorMessage) {
+    logError("api/peers", page.errorMessage);
     return NextResponse.json(
-      {
-        error: "Could not load students right now. Please try again.",
-      },
-      { status: 500 }
+      { error: "Could not load students right now. Please try again." },
+      { status: HTTP_STATUS.internalError }
     );
   }
-
-  const rows = normalizeCampusPeers(rpcResult.data, user.id);
-  const hasMore = rows.length > limit;
-  const items = hasMore ? rows.slice(0, limit) : rows;
 
   return NextResponse.json(
     {
-      items,
-      hasMore,
-      nextOffset: offset + items.length,
+      items: page.items,
+      hasMore: page.hasMore,
+      nextOffset: parsed.params.offset + page.items.length,
     },
-    { status: 200 }
+    { status: HTTP_STATUS.ok }
   );
 }

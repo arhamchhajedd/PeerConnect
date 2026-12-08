@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactElement } from "react";
 
 import { SignupForm } from "@/components/auth/signup-form";
 import { Footer } from "@/components/layout/footer";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SignupPage() {
+export default function SignupPage(): ReactElement {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />

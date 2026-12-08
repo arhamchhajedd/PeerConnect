@@ -1,5 +1,9 @@
 "use server";
 
+/**
+ * Authentication Server Actions for signing in, signing up, and signing out.
+ */
+
 import { redirect } from "next/navigation";
 
 import { getAllowedCampusDomains, getSiteUrl } from "@/lib/env";
@@ -17,6 +21,31 @@ export interface AuthActionState {
   fieldErrors?: AuthFieldErrors;
 }
 
+function mapSignInError(message: string): string {
+  if (message.toLowerCase().includes("email not confirmed")) {
+    return "Please verify your email address using the link we sent you before logging in.";
+  }
+  return "Invalid email or password. Please check your credentials and try again.";
+}
+
+function mapSignUpError(message: string): string {
+  const normalized = message.toLowerCase();
+  if (
+    normalized.includes("already registered") ||
+    normalized.includes("already exists")
+  ) {
+    return "An account with this email already exists. Try logging in instead.";
+  }
+  if (normalized.includes("rate limit")) {
+    return "Too many signup attempts right now. Please wait a moment and try again.";
+  }
+  return "Unable to create your account right now. Please try again shortly.";
+}
+
+/**
+ * Validates credentials, authenticates via Supabase Auth, and redirects to
+ * onboarding or the requested safe destination.
+ */
 export async function signInAction(
   _prevState: AuthActionState,
   formData: FormData
@@ -34,32 +63,17 @@ export async function signInAction(
     };
   }
 
+  const rawNext = formData.get("next");
   const nextPath = sanitizeRedirectPath(
-    typeof formData.get("next") === "string"
-      ? (formData.get("next") as string)
-      : null,
+    typeof rawNext === "string" ? rawNext : null,
     "/dashboard"
   );
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: validation.data.email,
-    password: validation.data.password,
-  });
+  const { data, error } = await supabase.auth.signInWithPassword(validation.data);
 
   if (error) {
-    if (error.message.toLowerCase().includes("email not confirmed")) {
-      return {
-        status: "error",
-        message:
-          "Please verify your email address using the link we sent you before logging in.",
-      };
-    }
-
-    return {
-      status: "error",
-      message: "Invalid email or password. Please check your credentials and try again.",
-    };
+    return { status: "error", message: mapSignInError(error.message) };
   }
 
   if (data.user) {
@@ -77,18 +91,21 @@ export async function signInAction(
   redirect(nextPath);
 }
 
+/**
+ * Validates signup fields (including optional campus email domain allowlist)
+ * and registers a new Supabase Auth user.
+ */
 export async function signUpAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
-  const allowedDomains = getAllowedCampusDomains();
   const validation = validateSignupInput(
     {
       email: formData.get("email"),
       password: formData.get("password"),
       confirmPassword: formData.get("confirmPassword"),
     },
-    allowedDomains
+    getAllowedCampusDomains()
   );
 
   if (!validation.success) {
@@ -99,36 +116,17 @@ export async function signUpAction(
     };
   }
 
-  const origin = getSiteUrl();
   const supabase = await createClient();
-
   const { data, error } = await supabase.auth.signUp({
     email: validation.data.email,
     password: validation.data.password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${getSiteUrl()}/auth/callback?next=/onboarding`,
     },
   });
 
   if (error) {
-    const normalized = error.message.toLowerCase();
-    if (normalized.includes("already registered") || normalized.includes("already exists")) {
-      return {
-        status: "error",
-        message:
-          "An account with this email already exists. Try logging in instead.",
-      };
-    }
-    if (normalized.includes("rate limit")) {
-      return {
-        status: "error",
-        message: "Too many signup attempts right now. Please wait a moment and try again.",
-      };
-    }
-    return {
-      status: "error",
-      message: "Unable to create your account right now. Please try again shortly.",
-    };
+    return { status: "error", message: mapSignUpError(error.message) };
   }
 
   // If email confirmations are disabled in Supabase, go straight to onboarding.
@@ -143,6 +141,9 @@ export async function signUpAction(
   };
 }
 
+/**
+ * Signs the current user out and redirects to the public landing page.
+ */
 export async function signOutAction(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();

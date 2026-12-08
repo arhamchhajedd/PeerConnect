@@ -1,5 +1,6 @@
 import { LogIn } from "lucide-react";
 import type { Metadata } from "next";
+import type { ReactElement } from "react";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { Footer } from "@/components/layout/footer";
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export default async function LoginPage({
   searchParams,
-}: PageProps<"/login">) {
+}: PageProps<"/login">): Promise<ReactElement> {
   const params = await searchParams;
   const rawNext = typeof params.next === "string" ? params.next : undefined;
   const nextPath = rawNext ? sanitizeRedirectPath(rawNext, "/dashboard") : undefined;

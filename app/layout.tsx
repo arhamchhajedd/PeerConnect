@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import type { ReactElement } from "react";
 
 import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<"/">): ReactElement {
   return (
     <html
       lang="en"

@@ -1,38 +1,48 @@
+/**
+ * Dynamic Apple touch icon (`180x180`) rendered via `next/og`.
+ */
+
 import { ImageResponse } from "next/og";
+import type { CSSProperties } from "react";
+
+const ICON_DIMENSION = 180;
 
 export const size = {
-  width: 180,
-  height: 180,
+  width: ICON_DIMENSION,
+  height: ICON_DIMENSION,
 };
 export const contentType = "image/png";
 
-export default function AppleIcon() {
+const OUTER_STYLE: CSSProperties = {
+  width: "100%",
+  height: "100%",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "#fbf6f2",
+  padding: "16px",
+};
+
+const TILE_STYLE: CSSProperties = {
+  width: "140px",
+  height: "140px",
+  borderRadius: "36px",
+  backgroundColor: "#a78bfa",
+  border: "8px solid #141414",
+  boxShadow: "10px 10px 0 #141414",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+};
+
+/**
+ * Generates the PeerConnect Apple touch icon PNG.
+ */
+export default function AppleIcon(): ImageResponse {
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#fbf6f2",
-          padding: "16px",
-        }}
-      >
-        <div
-          style={{
-            width: "140px",
-            height: "140px",
-            borderRadius: "36px",
-            backgroundColor: "#a78bfa",
-            border: "8px solid #141414",
-            boxShadow: "10px 10px 0 #141414",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
+      <div style={OUTER_STYLE}>
+        <div style={TILE_STYLE}>
           <svg
             width="84"
             height="84"
@@ -61,4 +71,3 @@ export default function AppleIcon() {
     { ...size }
   );
 }
-

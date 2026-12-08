@@ -2,6 +2,12 @@ import type { MetadataRoute } from "next";
 
 import { getSiteUrl } from "@/lib/env";
 
+const SITEMAP_PRIORITY = {
+  home: 1,
+  signup: 0.8,
+  login: 0.6,
+} as const;
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
   const lastModified = new Date();
@@ -11,19 +17,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: siteUrl,
       lastModified,
       changeFrequency: "weekly",
-      priority: 1,
+      priority: SITEMAP_PRIORITY.home,
     },
     {
       url: `${siteUrl}/signup`,
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: SITEMAP_PRIORITY.signup,
     },
     {
       url: `${siteUrl}/login`,
       lastModified,
       changeFrequency: "monthly",
-      priority: 0.6,
+      priority: SITEMAP_PRIORITY.login,
     },
   ];
 }

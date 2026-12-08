@@ -1,17 +1,33 @@
 "use server";
 
+/**
+ * Profile editing, banner theme customization, and avatar upload Server Actions.
+ */
+
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { isValidBannerTheme, type BannerThemeId } from "@/lib/profile/banners";
-import { createClient } from "@/lib/supabase/server";
 import {
-  ALLOWED_ID_CARD_MIME_TYPES,
-  MAX_ID_CARD_BYTES,
+  ALLOWED_IMAGE_MIME_TYPES,
+  getImageExtension,
+  MAX_IMAGE_UPLOAD_BYTES,
+  type SupportedImageExtension,
+} from "@/lib/validation/common";
+import {
   validateCollegeDetails,
   validatePersonalDetails,
   type OnboardingFieldErrors,
 } from "@/lib/validation/onboarding";
+import {
+  getAuthenticatedContext,
+  requireAuthenticatedContext,
+} from "@/services/auth-context";
+import {
+  readCollegeDetailsForm,
+  readPersonalDetailsForm,
+  revalidateProfileRoutes,
+  uploadStorageImage,
+} from "@/services/profile";
 
 export interface ProfileUpdateState {
   status: "idle" | "error" | "success";
@@ -19,29 +35,49 @@ export interface ProfileUpdateState {
   fieldErrors?: OnboardingFieldErrors;
 }
 
+export interface AvatarActionResult {
+  status: "success" | "error";
+  message?: string;
+  avatarUrl?: string | null;
+}
+
+function validateAvatarFile(
+  rawFile: FormDataEntryValue | null
+):
+  | { valid: true; file: File; extension: SupportedImageExtension }
+  | { valid: false; message: string } {
+  const file = rawFile instanceof File ? rawFile : null;
+  if (!file || file.size === 0) {
+    return { valid: false, message: "Please select an image to upload." };
+  }
+
+  const extension = getImageExtension(file.type);
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type) || !extension) {
+    return {
+      valid: false,
+      message: "Profile photo must be a JPG, PNG, or WebP image.",
+    };
+  }
+
+  if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    return {
+      valid: false,
+      message: "Profile photo must be 5 MB or smaller.",
+    };
+  }
+
+  return { valid: true, file, extension };
+}
+
+/**
+ * Validates and persists personal + academic profile updates for the authenticated student.
+ */
 export async function updateProfileAction(
   _prevState: ProfileUpdateState,
   formData: FormData
 ): Promise<ProfileUpdateState> {
-  const personal = validatePersonalDetails({
-    firstName: formData.get("firstName"),
-    lastName: formData.get("lastName"),
-    gender: formData.get("gender"),
-    dateOfBirth: formData.get("dateOfBirth"),
-    phone: formData.get("phone"),
-    streetAddress: formData.get("streetAddress"),
-    city: formData.get("city"),
-    state: formData.get("state"),
-    postalCode: formData.get("postalCode"),
-  });
-
-  const college = validateCollegeDetails({
-    campusName: formData.get("campusName"),
-    department: formData.get("department"),
-    yearOfStudy: formData.get("yearOfStudy"),
-    studentId: formData.get("studentId"),
-    bio: formData.get("bio"),
-  });
+  const personal = validatePersonalDetails(readPersonalDetailsForm(formData));
+  const college = validateCollegeDetails(readCollegeDetailsForm(formData));
 
   if (!personal.success || !college.success) {
     return {
@@ -54,37 +90,20 @@ export async function updateProfileAction(
     };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect("/login?next=/profile");
-  }
-
-  const fullName = `${personal.data.firstName} ${personal.data.lastName}`.trim();
+  const { supabase, user } = await requireAuthenticatedContext("/profile");
+  const { data: p } = personal;
+  const { data: c } = college;
 
   const { error } = await supabase
     .from("profiles")
     .update({
-      first_name: personal.data.firstName,
-      last_name: personal.data.lastName,
-      full_name: fullName,
-      gender: personal.data.gender,
-      date_of_birth: personal.data.dateOfBirth,
-      phone: personal.data.phone,
-      street_address: personal.data.streetAddress,
-      city: personal.data.city,
-      state: personal.data.state,
-      postal_code: personal.data.postalCode,
-      address: personal.data.formattedAddress,
-      campus_name: college.data.campusName,
-      department: college.data.department,
-      year_of_study: college.data.yearOfStudy,
-      student_id: college.data.studentId,
-      bio: college.data.bio,
+      first_name: p.firstName, last_name: p.lastName,
+      full_name: `${p.firstName} ${p.lastName}`.trim(),
+      gender: p.gender, date_of_birth: p.dateOfBirth, phone: p.phone,
+      street_address: p.streetAddress, city: p.city, state: p.state,
+      postal_code: p.postalCode, address: p.formattedAddress,
+      campus_name: c.campusName, department: c.department,
+      year_of_study: c.yearOfStudy, student_id: c.studentId, bio: c.bio,
     })
     .eq("id", user.id);
 
@@ -95,17 +114,16 @@ export async function updateProfileAction(
     };
   }
 
-  revalidatePath("/profile");
-  revalidatePath("/dashboard");
-  revalidatePath("/swaps");
-  revalidatePath("/messages");
-
+  revalidateProfileRoutes();
   return {
     status: "success",
     message: "Your profile changes have been saved.",
   };
 }
 
+/**
+ * Persists the user's selected pastel profile banner theme.
+ */
 export async function updateBannerThemeAction(
   theme: BannerThemeId
 ): Promise<{ status: "ok" | "error" }> {
@@ -113,23 +131,17 @@ export async function updateBannerThemeAction(
     return { status: "error" };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
     return { status: "error" };
   }
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("profiles")
     .update({ banner_theme: theme })
-    .eq("id", user.id);
+    .eq("id", auth.user.id);
 
   if (error) {
-    // Gracefully ignore if migration 0006 hasn't been applied yet
     return { status: "error" };
   }
 
@@ -137,63 +149,31 @@ export async function updateBannerThemeAction(
   return { status: "ok" };
 }
 
-export interface AvatarActionResult {
-  status: "success" | "error";
-  message?: string;
-  avatarUrl?: string | null;
-}
-
+/**
+ * Validates and uploads a cropped profile avatar to Supabase Storage and updates `avatar_url`.
+ */
 export async function uploadAvatarAction(
   formData: FormData
 ): Promise<AvatarActionResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
     return { status: "error", message: "Please log in to update your photo." };
   }
 
-  const rawFile = formData.get("avatar");
-  const file = rawFile instanceof File ? rawFile : null;
-
-  if (!file || file.size === 0) {
-    return { status: "error", message: "Please select an image to upload." };
+  const fileCheck = validateAvatarFile(formData.get("avatar"));
+  if (!fileCheck.valid) {
+    return { status: "error", message: fileCheck.message };
   }
 
-  if (!ALLOWED_ID_CARD_MIME_TYPES.has(file.type)) {
-    return {
-      status: "error",
-      message: "Profile photo must be a JPG, PNG, or WebP image.",
-    };
-  }
+  const objectPath = `${auth.user.id}/avatar.${fileCheck.extension}`;
+  const upload = await uploadStorageImage(
+    auth.supabase,
+    "avatars",
+    objectPath,
+    fileCheck.file
+  );
 
-  if (file.size > MAX_ID_CARD_BYTES) {
-    return {
-      status: "error",
-      message: "Profile photo must be 5 MB or smaller.",
-    };
-  }
-
-  const ext =
-    file.type === "image/png"
-      ? "png"
-      : file.type === "image/webp"
-        ? "webp"
-        : "jpg";
-  const objectPath = `${user.id}/avatar.${ext}`;
-  const arrayBuffer = await file.arrayBuffer();
-
-  const { error: uploadError } = await supabase.storage
-    .from("avatars")
-    .upload(objectPath, arrayBuffer, {
-      contentType: file.type,
-      upsert: true,
-    });
-
-  if (uploadError) {
+  if (upload.hasError) {
     return {
       status: "error",
       message:
@@ -203,14 +183,13 @@ export async function uploadAvatarAction(
 
   const {
     data: { publicUrl },
-  } = supabase.storage.from("avatars").getPublicUrl(objectPath);
-
+  } = auth.supabase.storage.from("avatars").getPublicUrl(objectPath);
   const versionedUrl = `${publicUrl}?v=${Date.now()}`;
 
-  const { error: updateError } = await supabase
+  const { error: updateError } = await auth.supabase
     .from("profiles")
     .update({ avatar_url: versionedUrl })
-    .eq("id", user.id);
+    .eq("id", auth.user.id);
 
   if (updateError) {
     return {
@@ -220,11 +199,7 @@ export async function uploadAvatarAction(
     };
   }
 
-  revalidatePath("/profile");
-  revalidatePath("/dashboard");
-  revalidatePath("/swaps");
-  revalidatePath("/messages");
-
+  revalidateProfileRoutes();
   return {
     status: "success",
     message: "Profile photo updated!",
@@ -232,40 +207,33 @@ export async function uploadAvatarAction(
   };
 }
 
+/**
+ * Deletes the authenticated user's stored avatar files and clears `avatar_url`.
+ */
 export async function removeAvatarAction(): Promise<AvatarActionResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
     return { status: "error", message: "Authentication required." };
   }
 
-  // Clean up any existing avatar files in the user's folder
-  await supabase.storage
+  await auth.supabase.storage
     .from("avatars")
     .remove([
-      `${user.id}/avatar.webp`,
-      `${user.id}/avatar.png`,
-      `${user.id}/avatar.jpg`,
+      `${auth.user.id}/avatar.webp`,
+      `${auth.user.id}/avatar.png`,
+      `${auth.user.id}/avatar.jpg`,
     ]);
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("profiles")
     .update({ avatar_url: null })
-    .eq("id", user.id);
+    .eq("id", auth.user.id);
 
   if (error) {
     return { status: "error", message: "Could not remove profile photo." };
   }
 
-  revalidatePath("/profile");
-  revalidatePath("/dashboard");
-  revalidatePath("/swaps");
-  revalidatePath("/messages");
-
+  revalidateProfileRoutes();
   return {
     status: "success",
     message: "Profile photo removed.",

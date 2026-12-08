@@ -1,41 +1,70 @@
+/**
+ * Health check endpoint verifying Supabase Auth reachability and env configuration.
+ */
+
 import { NextResponse } from "next/server";
 
-import { getSupabasePublicEnv, hasSupabasePublicEnv } from "@/lib/env";
+import {
+  getSupabasePublicEnv,
+  hasSupabasePublicEnv,
+  type SupabasePublicEnv,
+} from "@/lib/env";
 
 const HEALTH_TIMEOUT_MS = 5_000;
+const HTTP_STATUS = {
+  ok: 200,
+  internalError: 500,
+  badGateway: 502,
+  serviceUnavailable: 503,
+} as const;
 
-export async function GET() {
+function resolveHealthEnv():
+  | { ok: true; env: SupabasePublicEnv }
+  | { ok: false; response: NextResponse } {
   if (!hasSupabasePublicEnv()) {
-    return NextResponse.json(
-      {
-        status: "unconfigured",
-        message:
-          "Supabase environment variables are not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local.",
-      },
-      { status: 503 }
-    );
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          status: "unconfigured",
+          message:
+            "Supabase environment variables are not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local.",
+        },
+        { status: HTTP_STATUS.serviceUnavailable }
+      ),
+    };
   }
 
-  let env: ReturnType<typeof getSupabasePublicEnv>;
   try {
-    env = getSupabasePublicEnv();
+    return { ok: true, env: getSupabasePublicEnv() };
   } catch (error) {
     const message =
       error instanceof Error
         ? error.message
         : "Invalid Supabase environment configuration.";
-    return NextResponse.json(
-      { status: "invalid_config", message },
-      { status: 500 }
-    );
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { status: "invalid_config", message },
+        { status: HTTP_STATUS.internalError }
+      ),
+    };
+  }
+}
+
+/**
+ * Checks connectivity to the configured Supabase Auth health endpoint.
+ */
+export async function GET(): Promise<NextResponse> {
+  const envResult = resolveHealthEnv();
+  if (!envResult.ok) {
+    return envResult.response;
   }
 
   try {
-    const response = await fetch(`${env.url}/auth/v1/health`, {
+    const response = await fetch(`${envResult.env.url}/auth/v1/health`, {
       method: "GET",
-      headers: {
-        apikey: env.publishableKey,
-      },
+      headers: { apikey: envResult.env.publishableKey },
       cache: "no-store",
       signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
     });
@@ -47,7 +76,7 @@ export async function GET() {
           message: "Supabase Auth health endpoint returned a non-OK status.",
           upstreamStatus: response.status,
         },
-        { status: 502 }
+        { status: HTTP_STATUS.badGateway }
       );
     }
 
@@ -57,7 +86,7 @@ export async function GET() {
         service: "supabase",
         checkedAt: new Date().toISOString(),
       },
-      { status: 200 }
+      { status: HTTP_STATUS.ok }
     );
   } catch {
     return NextResponse.json(
@@ -65,7 +94,7 @@ export async function GET() {
         status: "unreachable",
         message: "Unable to reach the configured Supabase project.",
       },
-      { status: 503 }
+      { status: HTTP_STATUS.serviceUnavailable }
     );
   }
 }

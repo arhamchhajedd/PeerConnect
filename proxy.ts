@@ -1,8 +1,11 @@
-import type { NextRequest } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
 
 import { updateSession } from "@/lib/supabase/proxy";
 
-export async function proxy(request: NextRequest) {
+/**
+ * Next.js 16 request proxy refreshing Supabase Auth sessions and route guards.
+ */
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   return updateSession(request);
 }
 

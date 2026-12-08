@@ -1,48 +1,53 @@
+/**
+ * Authenticated read-only message history endpoint (`GET /api/swaps/[id]/messages`).
+ */
+
 import { NextResponse, type NextRequest } from "next/server";
 
-import { createClient } from "@/lib/supabase/server";
+import { isValidUuid } from "@/lib/validation/common";
+import { getAuthenticatedContext } from "@/services/auth-context";
+import { loadSwapMessages } from "@/services/swaps";
 
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const HTTP_STATUS = {
+  ok: 200,
+  badRequest: 400,
+  unauthorized: 401,
+  internalError: 500,
+} as const;
 
+/**
+ * Returns chronological chat messages for an accepted or completed swap.
+ */
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
-) {
+): Promise<NextResponse> {
   const { id } = await context.params;
-  if (!UUID_PATTERN.test(id)) {
-    return NextResponse.json({ error: "Invalid swap ID." }, { status: 400 });
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  if (!isValidUuid(id)) {
     return NextResponse.json(
-      { error: "Authentication required." },
-      { status: 401 }
+      { error: "Invalid swap ID." },
+      { status: HTTP_STATUS.badRequest }
     );
   }
 
-  const { data: messages, error } = await supabase
-    .from("swap_messages")
-    .select("id, swap_id, sender_id, body, created_at")
-    .eq("swap_id", id)
-    .order("created_at", { ascending: true })
-    .limit(200);
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
+    return NextResponse.json(
+      { error: "Authentication required." },
+      { status: HTTP_STATUS.unauthorized }
+    );
+  }
 
-  if (error) {
+  const { messages, hasError } = await loadSwapMessages(auth.supabase, id);
+  if (hasError) {
     return NextResponse.json(
       {
         error:
           "Could not load messages. Make sure migration 0011_swap_messages.sql has been applied.",
       },
-      { status: 500 }
+      { status: HTTP_STATUS.internalError }
     );
   }
 
-  return NextResponse.json({ messages: messages ?? [] }, { status: 200 });
+  return NextResponse.json({ messages }, { status: HTTP_STATUS.ok });
 }

@@ -1,9 +1,13 @@
 "use server";
 
+/**
+ * Dashboard preference Server Actions.
+ */
+
 import { revalidatePath } from "next/cache";
 
-import { createClient } from "@/lib/supabase/server";
 import { isValidPreferredPeerGender } from "@/lib/validation/onboarding";
+import { getAuthenticatedContext } from "@/services/auth-context";
 import type { PreferredPeerGender } from "@/types/database";
 
 export interface PreferenceActionResult {
@@ -12,6 +16,9 @@ export interface PreferenceActionResult {
   message?: string;
 }
 
+/**
+ * Updates the authenticated student's peer gender discovery preference.
+ */
 export async function updatePeerPreferenceAction(
   preference: PreferredPeerGender
 ): Promise<PreferenceActionResult> {
@@ -19,20 +26,15 @@ export async function updatePeerPreferenceAction(
     return { status: "error", message: "Invalid peer preference selected." };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
     return { status: "error", message: "Authentication required." };
   }
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("profiles")
     .update({ preferred_peer_gender: preference })
-    .eq("id", user.id);
+    .eq("id", auth.user.id);
 
   if (error) {
     return {
