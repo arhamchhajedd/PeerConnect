@@ -260,6 +260,7 @@ TEST_BASE_URL=http://localhost:3105 npm run test:integration
 - [docs/PRIVACY_POLICY.md](./docs/PRIVACY_POLICY.md) — Data collection, PII isolation table, storage privacy, and user control
 - [docs/TERMS_OF_SERVICE.md](./docs/TERMS_OF_SERVICE.md) — Free-only campus terms, academic integrity, and fair-use limits
 - [docs/ROADMAP.md](./docs/ROADMAP.md) — Post-hackathon roadmap (AI match scoring, scheduling, moderation, E2E)
+- [docs/LIMITATIONS_AND_FUTURE_SCOPE.md](./docs/LIMITATIONS_AND_FUTURE_SCOPE.md) — Detailed analysis of current MVP limitations and short/mid/long-term future scope
 - [docs/DEMO.md](./docs/DEMO.md) — 3-minute live hackathon demo script and judge Q&A cheat sheet
 - [docs/supabase-setup.md](./docs/supabase-setup.md) — Supabase project and SQL Editor setup guide
 - [docs/auth-and-profiles.md](./docs/auth-and-profiles.md) — Auth & profile onboarding architecture notes
