@@ -8,8 +8,6 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth%20%2B%20Realtime-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-**Live Demo:** `<PLACEHOLDER_URL>`
-
 ---
 
 ## 1. Problem Statement
@@ -112,7 +110,7 @@ peerconnect/
 ├── supabase/migrations/         # Sequential SQL migrations (0001 to 0014)
 ├── tests/                       # Unit tests (tests/unit) & HTTP integration tests (tests/integration)
 ├── types/database.ts            # Strictly typed Supabase schema definitions
-├── docs/                        # Setup guides & screenshot placeholders
+├── docs/                        # Architecture, API, setup, security & testing guides
 └── proxy.ts                     # Next.js 16 request proxy for Supabase session refresh
 ```
 
@@ -234,19 +232,7 @@ TEST_BASE_URL=http://localhost:3105 npm run test:integration
 
 ---
 
-## 15. Screenshots
-
-Add captured screenshots of the deployed app to `docs/screenshots/` and link them here before final submission:
-
-- `docs/screenshots/landing.png` — Public landing page & value proposition
-- `docs/screenshots/dashboard.png` — Dual-mode Learning ⇄ Teaching peer discovery board
-- `docs/screenshots/swaps.png` — Incoming & outgoing swap requests with cover letters
-- `docs/screenshots/messages.png` — Split-pane realtime chat for accepted swaps
-- `docs/screenshots/profile.png` — Public student profile with 5-star reviews & ratings
-
----
-
-## 16. Documentation Index
+## 15. Documentation Index
 
 ### Root Documents
 - [SECURITY.md](./SECURITY.md) — Security policy, vulnerability reporting, RLS/RPC controls, and HTTP headers
@@ -285,6 +271,6 @@ Add captured screenshots of the deployed app to `docs/screenshots/` and link the
 
 ---
 
-## 17. License
+## 16. License
 
 This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for details.

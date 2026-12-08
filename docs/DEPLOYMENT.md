@@ -56,7 +56,6 @@ Once Vercel assigns your live URL (e.g., `https://peerconnect.vercel.app`):
 3. Add **Redirect URLs**:
    - `https://<your-vercel-domain>.vercel.app/auth/callback`
    - `http://localhost:3000/auth/callback` (keep for local development)
-4. Update `<PLACEHOLDER_URL>` in `README.md` with your live URL and push to `main`.
 
 ---
 
