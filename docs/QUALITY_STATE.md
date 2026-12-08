@@ -34,7 +34,7 @@
 
 | File | Line(s) | Pillar | Smell | Planned Fix | Status |
 | --- | --- | --- | --- | --- | --- |
-| `components/onboarding/onboarding-wizard.tsx` | 1–1300 | READABLE / STRUCTURED | 1,300-line monolith, complexity 91, `!` assertion, duplicated constants & skill list | Split into stepper + 3 step components + shared `SkillManager` & `lib/profile/constants.ts` | Pending (Batch 4) |
+| `components/onboarding/onboarding-wizard.tsx` | 1–1300 | READABLE / STRUCTURED | 1,300-line monolith, complexity 91, `!` assertion, duplicated constants & skill list | Split into stepper + 3 step components + shared `SkillManager` & `lib/profile/constants.ts` | Done (Batch 4) |
 | `components/dashboard/peer-discovery-board.tsx` | 1–1103 | READABLE / STRUCTURED | 1,103-line monolith, complexity 43, fetch logic inside UI, duplicated `getInitials` | Extract `hooks/use-peer-discovery.ts` + hero, controls, card, states subcomponents | Pending (Batch 5) |
 | `components/profile/profile-view.tsx` | 1–991 | READABLE / STRUCTURED | 991-line monolith, complexity 65, `!` assertion, duplicated constants & skill studio | Split into banner header, edit form, overview cards, reviews panel; reuse `SkillManager` | Pending (Batch 6) |
 | `app/page.tsx` | 1–679 | READABLE / STRUCTURED | 679-line page with 539-line `HomePage` function | Extract landing data & section components under `components/landing/` | Done (Batch 3) |
@@ -78,6 +78,7 @@
 - **Batch 1 (`refactor: modularize lib utilities, shared types, and validation helpers`)**: ✅ Passed (`tsc` 0, `lint` 0, `tests` 18/18, cov 95.94% lines / 79.12% branches / 95.65% funcs, `build` 0). Extracted `lib/logger.ts`, `lib/validation/common.ts`, `lib/validation/onboarding-types.ts`, `lib/validation/onboarding-fields.ts`, `lib/profile/identity.ts`, `lib/profile/constants.ts`, `hooks/use-dismissable-layer.ts`, `types/domain.ts`; decomposed `normalize-peers.ts`, `auth.ts`, `onboarding.ts`, `swaps.ts`, `categories.ts`, `env.ts`, `banners.ts`; fixed all `knip` unused exports and added unit tests.
 - **Batch 2 (`refactor: extract services layer and slim routes, actions, and server pages`)**: ✅ Passed (`tsc` 0, `lint` 0, `tests` 18/18, cov 95.94%, `build` 0). Created `services/auth-context.ts`, `services/peers.ts`, `services/swaps.ts`, `services/profile.ts`; thinned all API routes, Server Actions, Server Pages, error boundaries, and OG/icon generators; routed error logs through `lib/logger.ts`.
 - **Batch 3 (`refactor: split landing page sections and refine UI, layout, and auth components`)**: ✅ Passed (`tsc` 0, `lint` 0, `tests` 18/18, cov 95.94%, `build` 0). Extracted `components/landing/*` (reducing `app/page.tsx` from 679 to 41 lines); adopted `useDismissableLayer` across `StickerSelect`, `StickerMultiSelect`, and `DashboardHeader`; removed nested ternaries and split oversized render functions.
+- **Batch 4 (`refactor: modularize onboarding wizard and shared skills studio`)**: ✅ Passed (`tsc` 0, `lint` 0, `tests` 18/18, cov 95.94%, `build` 0). Reduced `onboarding-wizard.tsx` from 1,300 to 79 lines by extracting `hooks/use-onboarding-wizard.ts`, `hooks/use-skills-manager.ts`, `components/skills/*`, and focused onboarding step/sidebar/upload sub-components; eliminated `!` assertion and justified local ObjectURL preview `<img>`.
 
 ---
 
