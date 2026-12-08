@@ -469,14 +469,14 @@ export function PeerDiscoveryBoard({
                 aria-selected={isLearningMode}
                 aria-controls="peer-feed-panel"
                 onClick={() => setMode("learn")}
-                className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-extrabold transition-all cursor-pointer sm:text-sm ${
+                className={`inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-extrabold transition-all cursor-pointer sm:gap-2 sm:px-5 sm:text-sm ${
                   isLearningMode
                     ? "border-2 border-ink bg-teal text-white shadow-[2px_2px_0_#141414]"
                     : "text-muted-foreground hover:text-ink"
                 }`}
               >
-                <BookOpen className="h-4 w-4 stroke-[2.5]" />
-                <span>Learning mode</span>
+                <BookOpen className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                <span className="truncate">Learning mode</span>
               </button>
 
               <button
@@ -486,22 +486,22 @@ export function PeerDiscoveryBoard({
                 aria-selected={!isLearningMode}
                 aria-controls="peer-feed-panel"
                 onClick={() => setMode("teach")}
-                className={`inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-extrabold transition-all cursor-pointer sm:text-sm ${
+                className={`inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-xs font-extrabold transition-all cursor-pointer sm:gap-2 sm:px-5 sm:text-sm ${
                   !isLearningMode
                     ? "border-2 border-ink bg-coral text-ink shadow-[2px_2px_0_#141414]"
                     : "text-muted-foreground hover:text-ink"
                 }`}
               >
-                <Sparkles className="h-4 w-4 stroke-[2.5]" />
-                <span>Teaching mode</span>
+                <Sparkles className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                <span className="truncate">Teaching mode</span>
               </button>
             </div>
 
             {/* Campus & Verification Badges */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-surface px-3.5 py-1 text-xs font-extrabold text-ink">
-                <GraduationCap className="h-3.5 w-3.5 stroke-[2.5]" />
-                {campusName}
+            <div className="flex max-w-full flex-wrap items-center gap-2">
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border-2 border-ink bg-surface px-3.5 py-1 text-xs font-extrabold text-ink">
+                <GraduationCap className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
+                <span className="truncate">{campusName}</span>
               </span>
               {hasIdCard ? (
                 <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-mint px-3 py-1 text-xs font-extrabold text-ink">

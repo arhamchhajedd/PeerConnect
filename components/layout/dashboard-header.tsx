@@ -58,31 +58,31 @@ export function DashboardHeader({
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-ink bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 w-full border-b-2 border-ink bg-surface/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-15 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
         {/* Left: Logo Only */}
         <Link
           href="/dashboard"
-          className="group inline-flex shrink-0 items-center gap-2.5 text-base font-extrabold tracking-[-0.03em] text-ink sm:text-lg"
+          className="group inline-flex min-w-0 shrink-0 items-center gap-2 text-base font-extrabold tracking-[-0.03em] text-ink sm:gap-2.5 sm:text-lg"
         >
           <span
             aria-hidden="true"
-            className="flex h-9 w-9 items-center justify-center rounded-[12px] border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414] transition-transform group-hover:-rotate-6"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414] transition-transform group-hover:-rotate-6"
           >
             <ArrowLeftRight className="h-4 w-4 stroke-[2.5]" />
           </span>
-          <span>PeerConnect</span>
+          <span className="truncate">PeerConnect</span>
         </Link>
 
-        {/* Center: Home, Swaps, Messages */}
+        {/* Center (md+): Home, Swaps, Messages */}
         <nav
           aria-label="App navigation"
-          className="flex items-center gap-1 sm:gap-2"
+          className="hidden items-center gap-2 md:flex"
         >
           <Link
             href="/dashboard"
             aria-current={activeTab === "dashboard" ? "page" : undefined}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-colors sm:px-4 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-colors ${
               activeTab === "dashboard"
                 ? "border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414]"
                 : "text-muted-foreground hover:bg-cream hover:text-ink"
@@ -95,7 +95,7 @@ export function DashboardHeader({
           <Link
             href="/swaps"
             aria-current={activeTab === "swaps" ? "page" : undefined}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-colors sm:px-4 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-colors ${
               activeTab === "swaps"
                 ? "border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414]"
                 : "text-muted-foreground hover:bg-cream hover:text-ink"
@@ -113,14 +113,14 @@ export function DashboardHeader({
           <Link
             href="/messages"
             aria-current={activeTab === "messages" ? "page" : undefined}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold transition-colors sm:px-4 ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold transition-colors ${
               activeTab === "messages"
                 ? "border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414]"
                 : "text-muted-foreground hover:bg-cream hover:text-ink"
             }`}
           >
             <MessageCircle className="h-3.5 w-3.5 stroke-[2.5]" />
-            <span className="hidden xs:inline sm:inline">Messages</span>
+            <span>Messages</span>
           </Link>
         </nav>
 
@@ -162,7 +162,7 @@ export function DashboardHeader({
             <div
               role="menu"
               aria-label="Account options"
-              className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-[20px] border-2 border-ink bg-surface shadow-[4px_4px_0_#141414]"
+              className="absolute right-0 z-50 mt-2 w-56 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[20px] border-2 border-ink bg-surface shadow-[4px_4px_0_#141414]"
             >
               <div className="border-b-2 border-ink/10 bg-cream px-4 py-3">
                 <p className="truncate text-sm font-extrabold text-ink">
@@ -203,6 +203,56 @@ export function DashboardHeader({
           ) : null}
         </div>
       </div>
+
+      {/* Mobile Navigation Strip (< md): Full-width 3-tab grid, zero horizontal scroll */}
+      <nav
+        aria-label="Mobile navigation"
+        className="grid grid-cols-3 gap-1.5 border-t-2 border-ink/10 bg-surface px-3 py-2 md:hidden"
+      >
+        <Link
+          href="/dashboard"
+          aria-current={activeTab === "dashboard" ? "page" : undefined}
+          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-extrabold transition-colors ${
+            activeTab === "dashboard"
+              ? "border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414]"
+              : "text-muted-foreground hover:bg-cream hover:text-ink"
+          }`}
+        >
+          <Home className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
+          <span className="truncate">Home</span>
+        </Link>
+
+        <Link
+          href="/swaps"
+          aria-current={activeTab === "swaps" ? "page" : undefined}
+          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-extrabold transition-colors ${
+            activeTab === "swaps"
+              ? "border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414]"
+              : "text-muted-foreground hover:bg-cream hover:text-ink"
+          }`}
+        >
+          <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
+          <span className="truncate">Swaps</span>
+          {incomingSwapsCount > 0 ? (
+            <span className="shrink-0 rounded-full border border-ink bg-coral px-1.5 font-mono text-[10px] font-extrabold text-ink">
+              {incomingSwapsCount}
+            </span>
+          ) : null}
+        </Link>
+
+        <Link
+          href="/messages"
+          aria-current={activeTab === "messages" ? "page" : undefined}
+          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-extrabold transition-colors ${
+            activeTab === "messages"
+              ? "border-2 border-ink bg-lavender text-ink shadow-[2px_2px_0_#141414]"
+              : "text-muted-foreground hover:bg-cream hover:text-ink"
+          }`}
+        >
+          <MessageCircle className="h-3.5 w-3.5 shrink-0 stroke-[2.5]" />
+          <span className="truncate">Messages</span>
+        </Link>
+      </nav>
     </header>
   );
 }
