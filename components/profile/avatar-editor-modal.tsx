@@ -143,6 +143,56 @@ function ZoomControlsBar({
   );
 }
 
+function ModalActionsBar({
+  hasImageSrc,
+  hasCurrentAvatar,
+  isSaving,
+  isRemoving,
+  onChooseFile,
+  onRemove,
+  onSave,
+}: {
+  hasImageSrc: boolean;
+  hasCurrentAvatar: boolean;
+  isSaving: boolean;
+  isRemoving: boolean;
+  onChooseFile: () => void;
+  onRemove: () => void;
+  onSave: () => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+      <div className="flex items-center gap-2">
+        <Button
+          type="button" variant="secondary" size="sm"
+          disabled={isSaving || isRemoving} onClick={onChooseFile}
+        >
+          <Upload className="h-3.5 w-3.5 stroke-[2.5]" />
+          <span>{hasImageSrc ? "Change file" : "Choose photo"}</span>
+        </Button>
+        {hasCurrentAvatar ? (
+          <button
+            type="button" disabled={isSaving || isRemoving} onClick={onRemove}
+            aria-label="Remove current photo"
+            className="sticker-pill inline-flex h-9 items-center gap-1.5 bg-coral-soft px-3 text-xs font-extrabold text-ink cursor-pointer disabled:opacity-50"
+          >
+            <Trash2 className="h-3.5 w-3.5 stroke-[2.5]" />
+            <span>{isRemoving ? "..." : "Remove"}</span>
+          </button>
+        ) : null}
+      </div>
+      {hasImageSrc ? (
+        <Button
+          type="button" variant="primary" size="sm"
+          isLoading={isSaving} loadingText="Saving..." onClick={onSave}
+        >
+          Save photo
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * Renders the profile photo upload, drag/zoom cropper, and delete dialog.
  */
@@ -159,8 +209,6 @@ export function AvatarEditorModal({
   if (!isOpen) {
     return null;
   }
-
-  const { previewSize } = AVATAR_CROP_CONFIG;
 
   return (
     <div
@@ -208,22 +256,20 @@ export function AvatarEditorModal({
               onPointerDown={cropper.handlePointerDown}
               onPointerMove={cropper.handlePointerMove}
               onPointerUp={cropper.handlePointerUp}
-              style={{ width: previewSize, height: previewSize }}
+              style={{ width: AVATAR_CROP_CONFIG.previewSize, height: AVATAR_CROP_CONFIG.previewSize }}
               className={`relative overflow-hidden rounded-full border-[3px] border-ink shadow-[4px_4px_0_#141414] select-none touch-none ${getStageCursorClass(cropper.imageSrc, cropper.isDragging, avatarBgClass)}`}
             >
               <StageVisual cropper={cropper} currentAvatarUrl={currentAvatarUrl} initials={initials} />
             </div>
 
-            {cropper.imageSrc ? (
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-                <Move className="h-3.5 w-3.5" />
-                Drag photo to adjust position
-              </p>
-            ) : (
-              <p className="text-xs font-medium text-muted-foreground">
-                Choose a photo to preview, zoom, and reposition it
-              </p>
-            )}
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              {cropper.imageSrc ? <Move className="h-3.5 w-3.5" /> : null}
+              <span>
+                {cropper.imageSrc
+                  ? "Drag photo to adjust position"
+                  : "Choose a photo to preview, zoom, and reposition it"}
+              </span>
+            </p>
           </div>
 
           {cropper.imageSrc ? (
@@ -234,40 +280,15 @@ export function AvatarEditorModal({
             />
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-            <div className="flex items-center gap-2">
-              <Button
-                type="button" variant="secondary" size="sm"
-                disabled={cropper.isSaving || cropper.isRemoving}
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <Upload className="h-3.5 w-3.5 stroke-[2.5]" />
-                <span>{cropper.imageSrc ? "Change file" : "Choose photo"}</span>
-              </Button>
-              {currentAvatarUrl ? (
-                <button
-                  type="button"
-                  disabled={cropper.isSaving || cropper.isRemoving}
-                  onClick={cropper.handleRemove}
-                  aria-label="Remove current photo"
-                  className="sticker-pill inline-flex h-9 items-center gap-1.5 bg-coral-soft px-3 text-xs font-extrabold text-ink cursor-pointer disabled:opacity-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5 stroke-[2.5]" />
-                  <span>{cropper.isRemoving ? "..." : "Remove"}</span>
-                </button>
-              ) : null}
-            </div>
-
-            {cropper.imageSrc ? (
-              <Button
-                type="button" variant="primary" size="sm"
-                isLoading={cropper.isSaving} loadingText="Saving..."
-                onClick={cropper.handleSave}
-              >
-                Save photo
-              </Button>
-            ) : null}
-          </div>
+          <ModalActionsBar
+            hasImageSrc={Boolean(cropper.imageSrc)}
+            hasCurrentAvatar={Boolean(currentAvatarUrl)}
+            isSaving={cropper.isSaving}
+            isRemoving={cropper.isRemoving}
+            onChooseFile={() => fileInputRef.current?.click()}
+            onRemove={cropper.handleRemove}
+            onSave={cropper.handleSave}
+          />
         </div>
       </div>
     </div>

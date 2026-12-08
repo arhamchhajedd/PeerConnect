@@ -74,19 +74,11 @@ export async function savePersonalDetailsAction(
 
   const { error } = await supabase.from("profiles").upsert(
     {
-      id: user.id,
-      email: user.email.toLowerCase(),
-      first_name: data.firstName,
-      last_name: data.lastName,
-      full_name: fullName,
-      gender: data.gender,
-      date_of_birth: data.dateOfBirth,
-      phone: data.phone,
-      street_address: data.streetAddress,
-      city: data.city,
-      state: data.state,
-      postal_code: data.postalCode,
-      address: data.formattedAddress,
+      id: user.id, email: user.email.toLowerCase(),
+      first_name: data.firstName, last_name: data.lastName, full_name: fullName,
+      gender: data.gender, date_of_birth: data.dateOfBirth, phone: data.phone,
+      street_address: data.streetAddress, city: data.city, state: data.state,
+      postal_code: data.postalCode, address: data.formattedAddress,
       onboarding_step: STEP_COLLEGE,
     },
     { onConflict: "id" }
@@ -137,13 +129,13 @@ export async function saveCollegeDetailsAction(
     };
   }
 
-  const uploaded = await uploadStudentIdCard(
+  const uploaded = await uploadStudentIdCard({
     supabase,
-    user.id,
+    userId: user.id,
     file,
-    fileCheck.extension,
-    existingPath
-  );
+    extension: fileCheck.extension,
+    existingPath,
+  });
   if (!uploaded.ok) {
     return {
       status: "error",

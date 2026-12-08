@@ -16,7 +16,7 @@ export const PEER_PAGE_DEFAULTS = {
   dashboardInitialLimit: 12,
 } as const;
 
-export type PeerScope = "campus" | "all";
+type PeerScope = "campus" | "all";
 
 export interface ParsedPeerQuery {
   skillType: SkillType;

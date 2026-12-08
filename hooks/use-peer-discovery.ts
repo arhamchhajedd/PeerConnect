@@ -6,7 +6,6 @@
 
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -15,6 +14,7 @@ import {
 } from "react";
 
 import { updatePeerPreferenceAction } from "@/app/dashboard/actions";
+import { useInfiniteScrollTrigger } from "@/hooks/use-infinite-scroll";
 import type { DashboardCategoryFilter } from "@/lib/skills/categories";
 import {
   fetchPeersApi,
@@ -33,8 +33,6 @@ import type {
 
 export type { CampusScope };
 export type DashboardMode = "learn" | "teach";
-
-const INTERSECTION_THRESHOLD = 0.1;
 
 export interface FeedState {
   items: CampusPeerItem[];
@@ -103,45 +101,6 @@ function createInitialFeed(
     loadingMore: false,
     error,
   };
-}
-
-function useInfiniteScrollTrigger(
-  sentinelRef: RefObject<HTMLDivElement | null>,
-  feed: FeedState,
-  onLoadMore: () => void
-): void {
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    const isBlocked =
-      !sentinel ||
-      !feed.hasMore ||
-      feed.loadingInitial ||
-      feed.loadingMore ||
-      Boolean(feed.error);
-
-    if (isBlocked) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          onLoadMore();
-        }
-      },
-      { rootMargin: "200px", threshold: INTERSECTION_THRESHOLD }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [
-    sentinelRef,
-    feed.hasMore,
-    feed.loadingInitial,
-    feed.loadingMore,
-    feed.error,
-    onLoadMore,
-  ]);
 }
 
 function useDualPeerFeeds(options: UsePeerDiscoveryOptions) {
@@ -262,7 +221,16 @@ export function usePeerDiscovery(
     });
   }, [fetchFeed, activeFeedType, selectedCategory, selectedScope, activeFeed.loadingMore, activeFeed.hasMore, activeFeed.nextOffset]);
 
-  useInfiniteScrollTrigger(sentinelRef, activeFeed, loadMore);
+  useInfiniteScrollTrigger(
+    sentinelRef,
+    {
+      hasMore: activeFeed.hasMore,
+      loadingInitial: activeFeed.loadingInitial,
+      loadingMore: activeFeed.loadingMore,
+      hasError: Boolean(activeFeed.error),
+    },
+    loadMore
+  );
 
   const visiblePeers = useMemo(
     () => filterAndRankPeers(activeFeed.items, searchQuery, activeMatchSet),

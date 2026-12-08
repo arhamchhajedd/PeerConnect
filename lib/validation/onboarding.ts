@@ -37,7 +37,6 @@ import {
   type SkillInput,
 } from "./onboarding-types.ts";
 
-export { ALLOWED_IMAGE_MIME_TYPES as ALLOWED_ID_CARD_MIME_TYPES };
 export { MAX_IMAGE_UPLOAD_BYTES as MAX_ID_CARD_BYTES };
 export type {
   CollegeDetailsInput,

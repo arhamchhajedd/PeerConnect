@@ -153,6 +153,56 @@ function ProfileReviewsTab({
   );
 }
 
+function ProfileSkillsTab({
+  skillsManager,
+}: {
+  skillsManager: ReturnType<typeof useSkillsManager>;
+}): ReactElement {
+  return (
+    <div className="space-y-6">
+      <SkillComposerForm
+        inputId="profile-skill-name"
+        skills={skillsManager.skills}
+        skillName={skillsManager.skillName}
+        skillType={skillsManager.skillType}
+        proficiency={skillsManager.proficiency}
+        skillError={skillsManager.skillError}
+        isMutating={skillsManager.isMutatingSkill}
+        onSkillNameChange={skillsManager.setSkillName}
+        onSkillTypeChange={skillsManager.setSkillType}
+        onProficiencyChange={skillsManager.setProficiency}
+        onSubmitSkill={skillsManager.submitSkill}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SkillPillCard
+          variant="teach"
+          skills={skillsManager.teachSkills}
+          emptyMessage="No teaching skills added yet."
+          isMutating={skillsManager.isMutatingSkill}
+          onRemove={skillsManager.removeSkill}
+        />
+        <SkillPillCard
+          variant="learn"
+          skills={skillsManager.learnSkills}
+          emptyMessage="No learning goals added yet."
+          isMutating={skillsManager.isMutatingSkill}
+          onRemove={skillsManager.removeSkill}
+        />
+      </div>
+    </div>
+  );
+}
+
+function resolvePreviewName(
+  formValues: ProfileFormValues,
+  fallbackName: string | null
+): string {
+  const combined = [formValues.firstName.trim(), formValues.lastName.trim()]
+    .filter(Boolean)
+    .join(" ");
+  return combined || fallbackName || "Campus Student";
+}
+
 /**
  * Renders the interactive Profile Studio page workspace.
  */
@@ -165,9 +215,7 @@ export function ProfileView({
   reviews = [],
 }: ProfileViewProps): ReactElement {
   const [bannerTheme, setBannerTheme] = useState<BannerThemeId>(initialBanner);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(
-    profile.avatar_url ?? null
-  );
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url ?? null);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ProfileEditorTab>("details");
   const [formValues, setFormValues] = useState<ProfileFormValues>(() =>
@@ -182,19 +230,13 @@ export function ProfileView({
   );
 
   const preset = BANNER_PRESETS[bannerTheme];
-  const displayName =
-    [formValues.firstName.trim(), formValues.lastName.trim()]
-      .filter(Boolean)
-      .join(" ") ||
-    profile.full_name ||
-    "Campus Student";
+  const displayName = resolvePreviewName(formValues, profile.full_name);
   const initials = getProfileInitials(
     { first_name: formValues.firstName.trim(), last_name: formValues.lastName.trim() },
     displayName
   );
   const yearLabel =
-    YEAR_OPTIONS.find((opt) => opt.value === formValues.yearOfStudy)?.label ??
-    null;
+    YEAR_OPTIONS.find((opt) => opt.value === formValues.yearOfStudy)?.label ?? null;
 
   function handleSelectBanner(nextTheme: BannerThemeId): void {
     setBannerTheme(nextTheme);
@@ -206,98 +248,42 @@ export function ProfileView({
   return (
     <div className="grid items-start gap-8 lg:grid-cols-12">
       <ProfilePreviewCard
-        displayName={displayName}
-        handle={`@${profile.email.split("@")[0]}`}
-        initials={initials}
-        avatarUrl={avatarUrl}
-        hasIdCard={Boolean(profile.id_card_photo_path)}
-        yearLabel={yearLabel}
-        department={formValues.department}
-        campusName={formValues.campusName}
-        bio={formValues.bio}
-        bannerTheme={bannerTheme}
-        averageRating={averageRating}
-        reviewsCount={reviewsCount}
-        teachSkills={skillsManager.teachSkills}
-        learnSkills={skillsManager.learnSkills}
-        activeTab={activeTab}
-        onSelectBanner={handleSelectBanner}
-        onShuffleBanner={() =>
-          handleSelectBanner(getRandomOtherBannerTheme(bannerTheme))
-        }
-        onOpenAvatarModal={() => setIsAvatarModalOpen(true)}
-        onSelectTab={setActiveTab}
+        displayName={displayName} handle={`@${profile.email.split("@")[0]}`}
+        initials={initials} avatarUrl={avatarUrl}
+        hasIdCard={Boolean(profile.id_card_photo_path)} yearLabel={yearLabel}
+        department={formValues.department} campusName={formValues.campusName}
+        bio={formValues.bio} bannerTheme={bannerTheme}
+        averageRating={averageRating} reviewsCount={reviewsCount}
+        teachSkills={skillsManager.teachSkills} learnSkills={skillsManager.learnSkills}
+        activeTab={activeTab} onSelectBanner={handleSelectBanner}
+        onShuffleBanner={() => handleSelectBanner(getRandomOtherBannerTheme(bannerTheme))}
+        onOpenAvatarModal={() => setIsAvatarModalOpen(true)} onSelectTab={setActiveTab}
       />
 
       <div className="space-y-6 lg:col-span-7">
         <EditorTabStrip
-          activeTab={activeTab}
-          skillsCount={skillsManager.skills.length}
-          reviewsCount={reviewsCount}
-          onSelectTab={setActiveTab}
+          activeTab={activeTab} skillsCount={skillsManager.skills.length}
+          reviewsCount={reviewsCount} onSelectTab={setActiveTab}
         />
 
         {activeTab === "details" ? (
           <ProfileDetailsForm
-            values={formValues}
-            state={updateState}
-            isSaving={isSavingProfile}
+            values={formValues} state={updateState} isSaving={isSavingProfile}
             formAction={updateAction}
-            onChange={(field, value) =>
-              setFormValues((prev) => ({ ...prev, [field]: value }))
-            }
+            onChange={(field, value) => setFormValues((prev) => ({ ...prev, [field]: value }))}
           />
         ) : null}
 
-        {activeTab === "skills" ? (
-          <div className="space-y-6">
-            <SkillComposerForm
-              inputId="profile-skill-name"
-              skills={skillsManager.skills}
-              skillName={skillsManager.skillName}
-              skillType={skillsManager.skillType}
-              proficiency={skillsManager.proficiency}
-              skillError={skillsManager.skillError}
-              isMutating={skillsManager.isMutatingSkill}
-              onSkillNameChange={skillsManager.setSkillName}
-              onSkillTypeChange={skillsManager.setSkillType}
-              onProficiencyChange={skillsManager.setProficiency}
-              onSubmitSkill={skillsManager.submitSkill}
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SkillPillCard
-                variant="teach"
-                skills={skillsManager.teachSkills}
-                emptyMessage="No teaching skills added yet."
-                isMutating={skillsManager.isMutatingSkill}
-                onRemove={skillsManager.removeSkill}
-              />
-              <SkillPillCard
-                variant="learn"
-                skills={skillsManager.learnSkills}
-                emptyMessage="No learning goals added yet."
-                isMutating={skillsManager.isMutatingSkill}
-                onRemove={skillsManager.removeSkill}
-              />
-            </div>
-          </div>
-        ) : null}
+        {activeTab === "skills" ? <ProfileSkillsTab skillsManager={skillsManager} /> : null}
 
         {activeTab === "reviews" ? (
-          <ProfileReviewsTab
-            averageRating={averageRating}
-            reviewsCount={reviewsCount}
-            reviews={reviews}
-          />
+          <ProfileReviewsTab averageRating={averageRating} reviewsCount={reviewsCount} reviews={reviews} />
         ) : null}
       </div>
 
       <AvatarEditorModal
-        isOpen={isAvatarModalOpen}
-        currentAvatarUrl={avatarUrl}
-        initials={initials}
-        avatarBgClass={preset.avatarBgClass}
-        onClose={() => setIsAvatarModalOpen(false)}
+        isOpen={isAvatarModalOpen} currentAvatarUrl={avatarUrl} initials={initials}
+        avatarBgClass={preset.avatarBgClass} onClose={() => setIsAvatarModalOpen(false)}
         onSaved={(nextUrl) => setAvatarUrl(nextUrl)}
       />
     </div>

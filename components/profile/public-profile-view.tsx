@@ -70,6 +70,56 @@ function toPeerModalItem(student: StudentPublicProfile): CampusPeerItem {
   };
 }
 
+function PublicReviewsSection({
+  studentName,
+  reviews,
+  avgRating,
+  reviewsCount,
+}: {
+  studentName: string;
+  reviews: NonNullable<StudentPublicProfile["reviews"]>;
+  avgRating: number | null;
+  reviewsCount: number;
+}): ReactElement {
+  const reviewWord = reviewsCount === 1 ? "review" : "reviews";
+  return (
+    <section
+      aria-labelledby="student-reviews-heading"
+      className="sticker-card bg-surface p-6 sm:p-7"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2
+          id="student-reviews-heading"
+          className="text-lg font-extrabold tracking-[-0.02em] text-ink"
+        >
+          Peer reviews
+        </h2>
+        {avgRating !== null && reviewsCount > 0 ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-cream px-3 py-1 text-xs font-extrabold text-ink">
+            <Star className="h-3.5 w-3.5 fill-mustard text-ink stroke-[2]" />
+            <span>
+              {avgRating.toFixed(1)} avg · {reviewsCount} {reviewWord}
+            </span>
+          </span>
+        ) : (
+          <span className="text-xs font-bold text-muted-foreground">
+            No reviews yet
+          </span>
+        )}
+      </div>
+
+      <div className="mt-4">
+        <ProfileReviewsList
+          reviews={reviews}
+          showReviewerAvatar
+          cardClassName="rounded-2xl border-2 border-ink bg-background p-4"
+          emptyMessage={`Reviews appear here after ${studentName} completes skill swaps with campus peers.`}
+        />
+      </div>
+    </section>
+  );
+}
+
 /**
  * Renders the public campus profile page body for a peer student.
  */
@@ -147,41 +197,12 @@ export function PublicProfileView({
         </div>
       </article>
 
-      <section
-        aria-labelledby="student-reviews-heading"
-        className="sticker-card bg-surface p-6 sm:p-7"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="student-reviews-heading"
-            className="text-lg font-extrabold tracking-[-0.02em] text-ink"
-          >
-            Peer reviews
-          </h2>
-          {avgRating !== null && reviewsCount > 0 ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-cream px-3 py-1 text-xs font-extrabold text-ink">
-              <Star className="h-3.5 w-3.5 fill-mustard text-ink stroke-[2]" />
-              <span>
-                {avgRating.toFixed(1)} avg · {reviewsCount}{" "}
-                {reviewsCount === 1 ? "review" : "reviews"}
-              </span>
-            </span>
-          ) : (
-            <span className="text-xs font-bold text-muted-foreground">
-              No reviews yet
-            </span>
-          )}
-        </div>
-
-        <div className="mt-4">
-          <ProfileReviewsList
-            reviews={reviews}
-            showReviewerAvatar
-            cardClassName="rounded-2xl border-2 border-ink bg-background p-4"
-            emptyMessage={`Reviews appear here after ${student.display_name} completes skill swaps with campus peers.`}
-          />
-        </div>
-      </section>
+      <PublicReviewsSection
+        studentName={student.display_name}
+        reviews={reviews}
+        avgRating={avgRating}
+        reviewsCount={reviewsCount}
+      />
 
       <RequestSwapModal
         key={isModalOpen ? student.user_id : "closed"}

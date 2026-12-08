@@ -19,6 +19,7 @@ import {
 import type {
   StudentPublicProfile,
   SwapRequestWithPeer,
+  UserSkill,
 } from "@/types/database";
 
 export const metadata: Metadata = {
@@ -52,6 +53,31 @@ function renderStudentProfileError(): ReactElement {
       </code>{" "}
       has been run in Supabase SQL Editor.
     </div>
+  );
+}
+
+function renderStudentProfileContent(args: {
+  student: StudentPublicProfile | null;
+  hasError: boolean;
+  mySkills: readonly UserSkill[];
+  mySwaps: readonly SwapRequestWithPeer[];
+  userId: string;
+  peerId: string;
+}): ReactElement {
+  if (args.hasError || !args.student) {
+    return renderStudentProfileError();
+  }
+
+  const existingSwap = findActiveOrPendingSwap(args.mySwaps, args.peerId);
+  return (
+    <PublicProfileView
+      student={args.student}
+      myTeachSkills={args.mySkills.filter((skill) => skill.skill_type === "teach")}
+      myLearnSkills={args.mySkills.filter((skill) => skill.skill_type === "learn")}
+      initialLimits={computeSwapLimits(args.mySwaps, args.userId)}
+      existingSwapId={existingSwap?.id ?? null}
+      existingSwapStatus={existingSwap?.status ?? null}
+    />
   );
 }
 
@@ -89,7 +115,6 @@ export default async function StudentProfilePage({
   }
 
   const mySwaps = (mySwapsResult.data ?? []) as SwapRequestWithPeer[];
-  const existingSwap = findActiveOrPendingSwap(mySwaps, id);
 
   return (
     <div className="flex min-h-screen flex-col pb-16">
@@ -105,18 +130,14 @@ export default async function StudentProfilePage({
         id="main-content"
         className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-8 sm:px-6 lg:px-8"
       >
-        {studentResult.error || !student ? (
-          renderStudentProfileError()
-        ) : (
-          <PublicProfileView
-            student={student}
-            myTeachSkills={mySkills.filter((skill) => skill.skill_type === "teach")}
-            myLearnSkills={mySkills.filter((skill) => skill.skill_type === "learn")}
-            initialLimits={computeSwapLimits(mySwaps, user.id)}
-            existingSwapId={existingSwap?.id ?? null}
-            existingSwapStatus={existingSwap?.status ?? null}
-          />
-        )}
+        {renderStudentProfileContent({
+          student,
+          hasError: Boolean(studentResult.error),
+          mySkills,
+          mySwaps,
+          userId: user.id,
+          peerId: id,
+        })}
       </main>
     </div>
   );

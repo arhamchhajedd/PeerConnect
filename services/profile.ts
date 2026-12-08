@@ -69,13 +69,14 @@ export async function uploadStorageImage(
 }
 
 /** Uploads a student ID card image when provided, returning the resulting storage path or error. */
-export async function uploadStudentIdCard(
-  supabase: ServerSupabaseClient,
-  userId: string,
-  file: File | null,
-  extension: "jpg" | "png" | "webp" | undefined,
-  existingPath: string | null
-): Promise<{ ok: true; path: string | null } | { ok: false }> {
+export async function uploadStudentIdCard(input: {
+  supabase: ServerSupabaseClient;
+  userId: string;
+  file: File | null;
+  extension: "jpg" | "png" | "webp" | undefined;
+  existingPath: string | null;
+}): Promise<{ ok: true; path: string | null } | { ok: false }> {
+  const { supabase, userId, file, extension, existingPath } = input;
   if (!file || file.size === 0 || !extension) {
     return { ok: true, path: existingPath };
   }
