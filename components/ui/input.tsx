@@ -1,4 +1,8 @@
-import type { InputHTMLAttributes } from "react";
+/**
+ * Accessible labeled text input primitive with helper text and alert error messaging.
+ */
+
+import type { InputHTMLAttributes, ReactElement } from "react";
 
 export interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
@@ -7,6 +11,9 @@ export interface InputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   helperText?: string;
 }
 
+/**
+ * Renders a labeled PeerConnect input field with linked `aria-describedby` error/helper text.
+ */
 export function InputField({
   id,
   label,
@@ -14,10 +21,11 @@ export function InputField({
   helperText,
   className = "",
   ...props
-}: InputFieldProps) {
+}: InputFieldProps): ReactElement {
   const errorId = error ? `${id}-error` : undefined;
   const helperId = helperText ? `${id}-helper` : undefined;
-  const describedBy = [errorId, helperId].filter(Boolean).join(" ") || undefined;
+  const describedBy =
+    [errorId, helperId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="flex flex-col gap-1.5">

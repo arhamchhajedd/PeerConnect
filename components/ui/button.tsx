@@ -1,4 +1,8 @@
-import type { ButtonHTMLAttributes } from "react";
+/**
+ * Sticker-styled accessible button primitive supporting loading and variant states.
+ */
+
+import type { ButtonHTMLAttributes, ReactElement } from "react";
 
 type ButtonVariant =
   | "primary"
@@ -17,16 +21,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    "sticker-pill bg-charcoal text-white hover:bg-[#2d2d2d]",
-  lavender:
-    "sticker-pill bg-lavender text-ink hover:bg-[#b59cfc]",
-  mustard:
-    "sticker-pill bg-mustard text-ink hover:bg-[#f7b33d]",
-  coral:
-    "sticker-pill bg-coral text-ink hover:bg-[#f47b89]",
-  secondary:
-    "sticker-pill bg-surface text-ink hover:bg-cream",
+  primary: "sticker-pill bg-charcoal text-white hover:bg-[#2d2d2d]",
+  lavender: "sticker-pill bg-lavender text-ink hover:bg-[#b59cfc]",
+  mustard: "sticker-pill bg-mustard text-ink hover:bg-[#f7b33d]",
+  coral: "sticker-pill bg-coral text-ink hover:bg-[#f47b89]",
+  secondary: "sticker-pill bg-surface text-ink hover:bg-cream",
   ghost:
     "rounded-full bg-transparent text-muted-foreground hover:bg-surface-muted hover:text-ink",
 };
@@ -37,6 +36,9 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   lg: "h-12 px-6 text-sm font-extrabold",
 };
 
+/**
+ * Renders a tactile PeerConnect sticker button with accessible busy/disabled semantics.
+ */
 export function Button({
   variant = "primary",
   size = "md",
@@ -47,7 +49,7 @@ export function Button({
   children,
   type = "button",
   ...props
-}: ButtonProps) {
+}: ButtonProps): ReactElement {
   const isDisabled = disabled || isLoading;
 
   return (

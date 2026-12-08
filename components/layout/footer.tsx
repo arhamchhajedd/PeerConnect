@@ -1,7 +1,15 @@
+/**
+ * Public site footer rendered across landing and authentication routes.
+ */
+
 import { ArrowLeftRight } from "lucide-react";
 import Link from "next/link";
+import type { ReactElement } from "react";
 
-export function Footer() {
+/**
+ * Renders the PeerConnect footer with quick anchor links and copyright year.
+ */
+export function Footer(): ReactElement {
   const currentYear = new Date().getFullYear();
 
   return (

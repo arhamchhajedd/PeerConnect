@@ -1,7 +1,11 @@
 "use client";
 
+/**
+ * Email + password login form bound to `signInAction`.
+ */
+
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, type ReactElement } from "react";
 
 import { signInAction, type AuthActionState } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
@@ -14,32 +18,28 @@ interface LoginFormProps {
   callbackError?: boolean;
 }
 
-export function LoginForm({ nextPath, callbackError }: LoginFormProps) {
-  const [state, formAction, isPending] = useActionState(
-    signInAction,
-    INITIAL_STATE
-  );
+function resolveBannerError(
+  state: AuthActionState,
+  callbackError: boolean | undefined
+): string | undefined {
+  if (state.status === "error") {
+    return state.message;
+  }
+  if (callbackError) {
+    return "We could not complete email verification. Please try logging in again.";
+  }
+  return undefined;
+}
 
-  const bannerError =
-    state.status === "error"
-      ? state.message
-      : callbackError
-        ? "We could not complete email verification. Please try logging in again."
-        : undefined;
-
+function LoginFormFields({
+  isPending,
+  fieldErrors,
+}: {
+  isPending: boolean;
+  fieldErrors?: AuthActionState["fieldErrors"];
+}): ReactElement {
   return (
-    <form action={formAction} noValidate className="space-y-4">
-      {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
-
-      {bannerError ? (
-        <div
-          role="alert"
-          className="rounded-2xl border-2 border-ink bg-coral-soft px-4 py-3 text-xs font-bold text-ink"
-        >
-          {bannerError}
-        </div>
-      ) : null}
-
+    <>
       <InputField
         id="login-email"
         name="email"
@@ -49,9 +49,8 @@ export function LoginForm({ nextPath, callbackError }: LoginFormProps) {
         placeholder="you@university.edu"
         required
         disabled={isPending}
-        error={state.fieldErrors?.email}
+        error={fieldErrors?.email}
       />
-
       <InputField
         id="login-password"
         name="password"
@@ -61,8 +60,38 @@ export function LoginForm({ nextPath, callbackError }: LoginFormProps) {
         placeholder="Your password"
         required
         disabled={isPending}
-        error={state.fieldErrors?.password}
+        error={fieldErrors?.password}
       />
+    </>
+  );
+}
+
+/**
+ * Renders the login form with server-action validation feedback and safe redirect preservation.
+ */
+export function LoginForm({
+  nextPath,
+  callbackError,
+}: LoginFormProps): ReactElement {
+  const [state, formAction, isPending] = useActionState(
+    signInAction,
+    INITIAL_STATE
+  );
+  const bannerError = resolveBannerError(state, callbackError);
+
+  return (
+    <form action={formAction} noValidate className="space-y-4">
+      {nextPath ? <input type="hidden" name="next" value={nextPath} /> : null}
+      {bannerError ? (
+        <div
+          role="alert"
+          className="rounded-2xl border-2 border-ink bg-coral-soft px-4 py-3 text-xs font-bold text-ink"
+        >
+          {bannerError}
+        </div>
+      ) : null}
+
+      <LoginFormFields isPending={isPending} fieldErrors={state.fieldErrors} />
 
       <div className="pt-2">
         <Button
