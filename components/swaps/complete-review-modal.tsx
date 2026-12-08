@@ -1,11 +1,25 @@
 "use client";
 
+/**
+ * Modal dialog for marking an accepted swap completed and submitting a 1–5 star review.
+ */
+
 import { CheckCircle2, Star, X } from "lucide-react";
-import { useEffect, useState, useTransition } from "react";
+import {
+  useEffect,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactElement,
+} from "react";
 
 import { completeAndReviewSwapAction } from "@/app/swaps/actions";
 import { Button } from "@/components/ui/button";
+import { SWAP_REVIEW_LIMITS } from "@/services/swaps";
 import type { SwapRequestWithPeer } from "@/types/database";
+
+const MAX_STARS = SWAP_REVIEW_LIMITS.maxRating;
+const STAR_VALUES = Array.from({ length: MAX_STARS }, (_, index) => index + 1);
 
 const RATING_LABELS: Record<number, string> = {
   1: "Poor",
@@ -21,21 +35,83 @@ interface CompleteReviewModalProps {
   onSuccess: (swapId: string) => void;
 }
 
+function StarRatingInput({
+  rating,
+  hoveredRating,
+  onHover,
+  onSelect,
+}: {
+  rating: number;
+  hoveredRating: number;
+  onHover: (value: number) => void;
+  onSelect: (value: number) => void;
+}): ReactElement {
+  const displayStars = hoveredRating || rating;
+
+  return (
+    <div className="space-y-2 text-center">
+      <p className="text-xs font-bold uppercase tracking-[0.06em] text-ink">
+        How was your experience?
+      </p>
+      <div
+        role="radiogroup"
+        aria-label="Star rating"
+        className="flex items-center justify-center gap-2 py-1"
+        onMouseLeave={() => onHover(0)}
+      >
+        {STAR_VALUES.map((starValue) => {
+          const isFilled = starValue <= displayStars;
+          return (
+            <button
+              key={starValue}
+              type="button"
+              role="radio"
+              aria-checked={rating === starValue}
+              aria-label={`${starValue} ${starValue === 1 ? "star" : "stars"}`}
+              onMouseEnter={() => onHover(starValue)}
+              onClick={() => onSelect(starValue)}
+              className="rounded-xl p-1 transition-transform hover:scale-115 active:scale-95 cursor-pointer"
+            >
+              <Star
+                className={`h-9 w-9 stroke-[2] transition-colors ${
+                  isFilled
+                    ? "fill-mustard text-ink"
+                    : "fill-surface-muted text-ink/35"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-xs font-extrabold text-ink">
+        {displayStars} / {MAX_STARS} — {RATING_LABELS[displayStars]}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Renders the 5-star swap completion and review submission modal.
+ */
 export function CompleteReviewModal({
   swap,
   onClose,
   onSuccess,
-}: CompleteReviewModalProps) {
-  const [rating, setRating] = useState<number>(5);
+}: CompleteReviewModalProps): ReactElement | null {
+  const [rating, setRating] = useState<number>(MAX_STARS);
   const [hoveredRating, setHoveredRating] = useState<number>(0);
   const [reviewText, setReviewText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, startSubmitTransition] = useTransition();
 
   useEffect(() => {
-    if (!swap) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+    if (!swap) {
+      return;
+    }
+    function onKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        onClose();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -46,11 +122,12 @@ export function CompleteReviewModal({
   }
 
   const isAlreadyCompleted = swap.status === "completed";
-  const displayStars = hoveredRating || rating;
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!swap) return;
+    if (!swap) {
+      return;
+    }
     setError(null);
 
     startSubmitTransition(async () => {
@@ -76,12 +153,13 @@ export function CompleteReviewModal({
       aria-modal="true"
       aria-labelledby="complete-review-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-[2px]"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
       }}
     >
       <div className="sticker-card animate-fade-up w-full max-w-md overflow-hidden bg-surface">
-        {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b-2 border-ink bg-cream px-6 py-5">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-mustard px-3 py-0.5 text-[11px] font-extrabold text-ink">
@@ -111,7 +189,6 @@ export function CompleteReviewModal({
           </button>
         </div>
 
-        {/* Body */}
         <form onSubmit={handleSubmit} className="space-y-5 p-6">
           {error ? (
             <div
@@ -122,47 +199,13 @@ export function CompleteReviewModal({
             </div>
           ) : null}
 
-          {/* 5-Star Selector */}
-          <div className="space-y-2 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.06em] text-ink">
-              How was your experience?
-            </p>
-            <div
-              role="radiogroup"
-              aria-label="Star rating"
-              className="flex items-center justify-center gap-2 py-1"
-              onMouseLeave={() => setHoveredRating(0)}
-            >
-              {[1, 2, 3, 4, 5].map((starValue) => {
-                const isFilled = starValue <= displayStars;
-                return (
-                  <button
-                    key={starValue}
-                    type="button"
-                    role="radio"
-                    aria-checked={rating === starValue}
-                    aria-label={`${starValue} ${starValue === 1 ? "star" : "stars"}`}
-                    onMouseEnter={() => setHoveredRating(starValue)}
-                    onClick={() => setRating(starValue)}
-                    className="rounded-xl p-1 transition-transform hover:scale-115 active:scale-95 cursor-pointer"
-                  >
-                    <Star
-                      className={`h-9 w-9 stroke-[2] transition-colors ${
-                        isFilled
-                          ? "fill-mustard text-ink"
-                          : "fill-surface-muted text-ink/35"
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-xs font-extrabold text-ink">
-              {displayStars} / 5 — {RATING_LABELS[displayStars]}
-            </p>
-          </div>
+          <StarRatingInput
+            rating={rating}
+            hoveredRating={hoveredRating}
+            onHover={setHoveredRating}
+            onSelect={setRating}
+          />
 
-          {/* Short Review */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label
@@ -172,15 +215,15 @@ export function CompleteReviewModal({
                 Short review (optional)
               </label>
               <span className="font-mono text-xs font-bold text-muted-foreground">
-                {reviewText.length}/300
+                {reviewText.length}/{SWAP_REVIEW_LIMITS.maxReviewLength}
               </span>
             </div>
             <textarea
               id="swap-short-review"
               rows={3}
-              maxLength={300}
+              maxLength={SWAP_REVIEW_LIMITS.maxReviewLength}
               value={reviewText}
-              onChange={(e) => setReviewText(e.target.value)}
+              onChange={(event) => setReviewText(event.target.value)}
               disabled={isSubmitting}
               placeholder={`e.g. Super clear explanations and really patient during our ${swap.requested_skill} session!`}
               className="w-full rounded-2xl border-2 border-ink bg-surface px-4 py-3 text-sm font-medium text-ink placeholder:font-normal placeholder:text-muted-foreground/50 focus:shadow-[3px_3px_0_#141414]"
