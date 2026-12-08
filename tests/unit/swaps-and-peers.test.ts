@@ -9,6 +9,10 @@ import {
 import { inferSkillCategory } from "../../lib/skills/categories.ts";
 import { normalizeCampusPeers } from "../../lib/skills/normalize-peers.ts";
 import {
+  filterAndRankPeers,
+  mergeUniquePeers,
+} from "../../lib/skills/peer-feed.ts";
+import {
   computeSwapLimits,
   mapSwapRpcError,
   SWAP_LIMITS,
@@ -175,5 +179,40 @@ describe("swaps validation, limits, and peer normalization", () => {
     assert.equal(isValidBannerTheme(getDefaultBannerTheme(USER_A)), true);
     assert.equal(isValidBannerTheme("invalid"), false);
     assert.equal(formatShortDate("2026-12-07T18:00:00Z"), "Dec 7, 2026");
+  });
+
+  it("merges unique peers and ranks smart skill matches ahead of non-matches", () => {
+    const peerA = {
+      user_id: USER_A,
+      display_name: "Aarav",
+      campus_name: "MIT",
+      department: "CS",
+      year_of_study: 3,
+      bio: null,
+      has_id_card: true,
+      skill_type: "teach" as const,
+      skills: [
+        { id: "s1", skill_name: "History", category: "Other" as const, proficiency: "advanced" as const },
+      ],
+      latest_skill_at: "",
+    };
+    const peerB = {
+      ...peerA,
+      user_id: USER_B,
+      display_name: "Meera",
+      skills: [
+        { id: "s2", skill_name: "Python", category: "Coding" as const, proficiency: "advanced" as const },
+      ],
+    };
+
+    const merged = mergeUniquePeers([peerA], [peerA, peerB]);
+    assert.equal(merged.length, 2);
+
+    const ranked = filterAndRankPeers(merged, "", new Set(["python"]));
+    assert.equal(ranked[0]?.user_id, USER_B);
+
+    const filtered = filterAndRankPeers(merged, "aarav", new Set(["python"]));
+    assert.equal(filtered.length, 1);
+    assert.equal(filtered[0]?.user_id, USER_A);
   });
 });
